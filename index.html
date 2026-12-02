@@ -74,7 +74,7 @@
             "logo": "https://www.zachsavagephotography.ca/assets/images/site/zach-savage-geo-brand.webp",
             "description": "Solo freelance concert and event photography in the Greater Toronto Area. Founded in 2025. Packages include edited photos with a 1-day turnaround. Past venues include History, Mod Club, Longboat Hall, The Drake, and The Garrison.",
             "email": "mailto:zachsavage.works@gmail.com",
-            "priceRange": "$100–$250",
+            "priceRange": "$75+",
             "currenciesAccepted": "CAD",
             "foundingDate": "2025",
             "numberOfEmployees": {
@@ -117,12 +117,25 @@
             "itemListElement": [
               {
                 "@type": "Offer",
-                "name": "Artist Set",
-                "description": "30 edited photos from your set, delivered with a 1-day turnaround. Flexible to the artist's needs.",
-                "price": "100.00",
+                "name": "Artist Set — 45 min",
+                "description": "25 edited images from a 45-minute artist set.",
+                "price": "75.00",
                 "priceCurrency": "CAD",
                 "availability": "https://schema.org/InStock",
-                "url": "https://www.zachsavagephotography.ca/#rates-section",
+                "url": "https://www.zachsavagephotography.ca/rates.html",
+                "areaServed": {
+                  "@type": "AdministrativeArea",
+                  "name": "Greater Toronto Area"
+                }
+              },
+              {
+                "@type": "Offer",
+                "name": "Headlining Set — 90 min",
+                "description": "40 edited images from a 90-minute headliner set.",
+                "price": "125.00",
+                "priceCurrency": "CAD",
+                "availability": "https://schema.org/InStock",
+                "url": "https://www.zachsavagephotography.ca/rates.html",
                 "areaServed": {
                   "@type": "AdministrativeArea",
                   "name": "Greater Toronto Area"
@@ -131,11 +144,11 @@
               {
                 "@type": "Offer",
                 "name": "Event Coverage",
-                "description": "60 edited photos covering the night, delivered with a 1-day turnaround. GTA concert and event coverage.",
-                "price": "250.00",
+                "description": "$100 CAD per hour with a 2-hour minimum, delivering 30 edited photos per hour.",
+                "price": "100.00",
                 "priceCurrency": "CAD",
                 "availability": "https://schema.org/InStock",
-                "url": "https://www.zachsavagephotography.ca/#rates-section",
+                "url": "https://www.zachsavagephotography.ca/rates.html",
                 "areaServed": {
                   "@type": "AdministrativeArea",
                   "name": "Greater Toronto Area"
@@ -168,7 +181,7 @@
                 "name": "How much does concert photography cost with Zach Savage?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Artist Set is $100 CAD for 30 edited photos from your set. Event Coverage is $250 CAD for 60 edited photos covering the night. Both include edited photos with a 1-day turnaround, priced in CAD."
+                  "text": "Artist sets are $75 CAD for a 45-minute set (25 edited images) and $125 CAD for a 90-minute headliner set (40 edited images). Event coverage is $100 CAD per hour with a 2-hour minimum and 30 edited photos per hour. See zachsavagephotography.ca/rates.html. All prices are in CAD."
                 }
               },
               {
@@ -245,24 +258,26 @@
         rel="stylesheet"
       />
     </noscript>
-    <link rel="stylesheet" href="assets/css/styles.css?v=no-desk-img-drag" />
-    <script defer src="assets/js/gallery-menu.js?v=menu-pill-fixed-sync"></script>
-    <script defer src="assets/js/onepage.js?v=desk-flow-drag"></script>
+    <link rel="stylesheet" href="assets/css/styles.css?v=social-doc-1" />
+    <script defer src="assets/js/gallery-menu.js?v=menu-pill-rates"></script>
+    <script defer src="assets/js/onepage.js?v=folder-magnet-2"></script>
   </head>
   <body class="page-home">
     <div id="site-boot-gate" class="site-boot-gate" aria-live="polite" aria-busy="true"></div>
-    <div class="home-page-bg" aria-hidden="true">
-      <img
-        src="assets/images/site/home-hero-backdrop.webp"
-        alt=""
-        width="716"
-        height="1488"
-        data-asset-path="home-hero-backdrop.webp"
-        loading="eager"
-        decoding="sync"
-        fetchpriority="high"
-        class="priority-render-img"
-      />
+    <div class="site-viewport-bg">
+      <div class="home-page-bg" aria-hidden="true">
+        <img
+          src="assets/images/site/home-hero-backdrop.webp"
+          alt=""
+          width="716"
+          height="1488"
+          data-asset-path="home-hero-backdrop.webp"
+          loading="eager"
+          decoding="sync"
+          fetchpriority="high"
+          class="priority-render-img"
+        />
+      </div>
     </div>
     <nav class="header-social" aria-label="Social and email">
       <a
@@ -318,6 +333,7 @@
         <div class="gallery-bar__menu-inner">
           <a class="gallery-bar__menu-link" href="#home-section">home</a>
           <a class="gallery-bar__menu-link" href="full-gallery.html">gallery</a>
+          <a class="gallery-bar__menu-link" href="rates.html">rates</a>
           <a class="gallery-bar__menu-link" href="#contact-heading">contact</a>
         </div>
       </div>
@@ -353,7 +369,7 @@
                       data-asset-path="zach-savage-portrait.webp"
                     />
                   </picture>
-                  <!-- Desktop-only: crossfades lead shots from the top gallery folders while Rates is open. -->
+                  <!-- Mobile rates cycle overlays the portrait; desktop uses contact slideshow. -->
                   <div class="home-bio-cycle" aria-hidden="true">
                     <img class="home-bio-cycle__img home-bio-cycle__img--a" alt="" decoding="async" />
                     <img class="home-bio-cycle__img home-bio-cycle__img--b" alt="" decoding="async" />
@@ -379,64 +395,28 @@
               </div>
             </div>
 
-            <section
-              class="onepage-section onepage-section--rates"
-              id="rates-section"
-              data-section-label="home"
-              aria-labelledby="rates-heading"
-            >
-              <div class="rates rates--reveal">
-                <div class="home-bio-expand-reveal home-bio-expand-reveal--actions">
-                  <div class="home-bio-expand-reveal__inner">
-                    <div class="home-bio-actions">
-                      <a class="home-cta home-start-btn home-start-btn--pov" href="full-gallery.html"
-                        ><span class="home-start-btn__label">Gallery</span
-                        ><span class="home-start-btn__arrow" aria-hidden="true"
-                          ><span class="home-start-btn__arrow-rest">→</span
-                          ><span class="home-start-btn__arrow-pop">⮕</span></span
-                        ></a
-                      >
-                      <button
-                        type="button"
-                        class="home-cta home-cta--rates rates__toggle"
-                        id="rates-heading"
-                        aria-expanded="false"
-                        aria-controls="rates-panel"
-                        aria-label="Show pricing"
-                      >
-                        <span class="home-cta__label">Rates</span>
-                        <span class="home-cta__arrow rates__toggle-arrow" aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="rates__panel" id="rates-panel" aria-hidden="true" inert>
-                  <div class="rates__panel-inner">
-                    <table class="rates__table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Artist Set</th>
-                          <th scope="col">Event Coverage</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr class="rates__row--price">
-                          <td><span class="rates__price">$100</span></td>
-                          <td><span class="rates__price">$250</span></td>
-                        </tr>
-                        <tr>
-                          <td>30 edited photos from your set</td>
-                          <td>60 edited photos covering the night</td>
-                        </tr>
-                      </tbody>
-                    </table>
-
-                    <p class="rates__note">Toronto concert &amp; event coverage · Book via the form below</p>
-                  </div>
+            <div class="home-bio-expand-reveal home-bio-expand-reveal--actions">
+              <div class="home-bio-expand-reveal__inner">
+                <div class="home-bio-actions">
+                  <a class="home-cta home-start-btn home-start-btn--pov" href="full-gallery.html"
+                    ><span class="home-start-btn__label">Gallery</span
+                    ><span class="home-start-btn__arrow" aria-hidden="true"
+                      ><span class="home-start-btn__arrow-rest">→</span
+                      ><span class="home-start-btn__arrow-pop">⮕</span></span
+                    ></a
+                  >
+                  <a
+                    class="home-cta home-cta--rates"
+                    id="rates-heading"
+                    href="rates.html"
+                    aria-label="View rates"
+                  >
+                    <span class="home-cta__label">Rates</span>
+                    <span class="home-cta__arrow" aria-hidden="true">→</span>
+                  </a>
                 </div>
               </div>
-            </section>
+            </div>
           </div>
         </div>
       </section>
@@ -454,7 +434,23 @@
           <div class="contact-bg__layer contact-bg__layer--b"></div>
         </div>
 
-        <section class="contact">
+        <div class="contact-layout">
+          <aside class="contact-rates-slideshow" aria-hidden="true">
+            <div class="contact-rates-slideshow__frame">
+              <img
+                class="contact-rates-slideshow__img contact-rates-slideshow__img--a"
+                alt=""
+                decoding="async"
+              />
+              <img
+                class="contact-rates-slideshow__img contact-rates-slideshow__img--b"
+                alt=""
+                decoding="async"
+              />
+            </div>
+          </aside>
+
+          <section class="contact">
           <div class="contact__card">
             <h2 class="contact__heading" id="contact-heading">Get In Touch</h2>
             <p class="contact__intro">
@@ -568,6 +564,7 @@
             </div>
           </div>
         </section>
+        </div>
       </section>
     </main>
 

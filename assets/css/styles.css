@@ -77,6 +77,10 @@ html:has(body.page-profile) {
   background-color: #070a10;
 }
 
+html:has(body.page-rates) {
+  background-color: #050505;
+}
+
 /* Desktop side blur vignettes removed — they framed the home/gallery fields. */
 
 /* Focus rings — calm, high-end affordance */
@@ -163,7 +167,7 @@ body.page-home .page--onepage .onepage-section--contact {
 }
 
 body.page-home .page--onepage .onepage-section--contact .contact-bg,
-body.page-home .page--onepage .onepage-section--contact .contact {
+body.page-home .page--onepage .onepage-section--contact .contact-layout {
   opacity: 0;
   clip-path: inset(0 0 100% 0);
   pointer-events: none;
@@ -173,7 +177,7 @@ body.page-home .page--onepage .onepage-section--contact .contact {
 }
 
 body.page-home .page--onepage .onepage-section--contact.is-contact-reveal-open .contact-bg,
-body.page-home .page--onepage .onepage-section--contact.is-contact-reveal-open .contact {
+body.page-home .page--onepage .onepage-section--contact.is-contact-reveal-open .contact-layout {
   opacity: 1;
   clip-path: inset(0 0 0 0);
   pointer-events: auto;
@@ -184,9 +188,9 @@ body.page-home .page--onepage .onepage-section--contact.is-contact-reveal-open .
 
 @media (prefers-reduced-motion: reduce) {
   body.page-home .page--onepage .onepage-section--contact .contact-bg,
-  body.page-home .page--onepage .onepage-section--contact .contact,
+  body.page-home .page--onepage .onepage-section--contact .contact-layout,
   body.page-home .page--onepage .onepage-section--contact.is-contact-reveal-open .contact-bg,
-  body.page-home .page--onepage .onepage-section--contact.is-contact-reveal-open .contact {
+  body.page-home .page--onepage .onepage-section--contact.is-contact-reveal-open .contact-layout {
     clip-path: none;
     opacity: 1;
     pointer-events: auto;
@@ -273,9 +277,8 @@ body.page-full-gallery {
   );
 }
 
-/* Fixed layer (not background-attachment: fixed) — avoids scroll jitter in Safari. */
-.home-page-bg,
-.full-gallery-page-bg {
+/* Viewport-fixed page backdrop (not background-attachment: fixed). */
+.site-viewport-bg {
   position: fixed;
   top: 0;
   left: 0;
@@ -286,12 +289,23 @@ body.page-full-gallery {
   height: 100svh;
   height: var(--stable-viewport-height, 100svh);
   z-index: 0;
-  overflow: hidden;
   pointer-events: none;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform: translateZ(0);
 }
+
+.home-page-bg,
+.full-gallery-page-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 
 .home-page-bg {
   background-color: var(--flow-field);
@@ -358,7 +372,9 @@ body.page-full-gallery::after {
 body.page-home .page-center-title,
 body.page-home a.page-center-title,
 body.page-full-gallery .page-center-title,
-body.page-full-gallery a.page-center-title {
+body.page-full-gallery a.page-center-title,
+body.page-rates .page-center-title,
+body.page-rates a.page-center-title {
   padding: 0;
   min-height: 0;
   border-radius: 0;
@@ -408,7 +424,8 @@ body.page-home a.page-center-title.page-center-title--hidden:hover {
  * Overlay top/right/size are synced from the brand in layout px so
  * laptop page-scale zoom cannot drift them (see gallery-menu.js). */
 body.page-home .gallery-bar,
-body.page-full-gallery .gallery-bar {
+body.page-full-gallery .gallery-bar,
+body.page-rates .gallery-bar {
   z-index: auto;
   isolation: auto;
   mix-blend-mode: normal;
@@ -416,7 +433,8 @@ body.page-full-gallery .gallery-bar {
 
 /* Blur always on; black fill is a separate plate that scroll-fades. */
 body.page-home .gallery-bar__frost,
-body.page-full-gallery .gallery-bar__frost {
+body.page-full-gallery .gallery-bar__frost,
+body.page-rates .gallery-bar__frost {
   display: block;
   position: fixed;
   z-index: 11;
@@ -435,7 +453,8 @@ body.page-full-gallery .gallery-bar__frost {
 }
 
 body.page-home .gallery-bar__plate,
-body.page-full-gallery .gallery-bar__plate {
+body.page-full-gallery .gallery-bar__plate,
+body.page-rates .gallery-bar__plate {
   display: block;
   position: fixed;
   z-index: 11;
@@ -453,18 +472,21 @@ body.page-full-gallery .gallery-bar__plate {
 }
 
 body.page-home .gallery-bar__frost.is-ready,
-body.page-full-gallery .gallery-bar__frost.is-ready {
+body.page-full-gallery .gallery-bar__frost.is-ready,
+body.page-rates .gallery-bar__frost.is-ready {
   opacity: 1;
 }
 
 body.page-home .gallery-bar__plate.is-ready,
-body.page-full-gallery .gallery-bar__plate.is-ready {
+body.page-full-gallery .gallery-bar__plate.is-ready,
+body.page-rates .gallery-bar__plate.is-ready {
   /* Scroll-driven fade; see setupHeaderPillsScrollFade() in onepage.js. */
   opacity: var(--menu-fill-opacity, 0);
 }
 
 body.page-home .gallery-bar__brand,
-body.page-full-gallery .gallery-bar__brand {
+body.page-full-gallery .gallery-bar__brand,
+body.page-rates .gallery-bar__brand {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + (128px - 52px) / 2 - 12px);
   right: calc(2.4rem + env(safe-area-inset-right, 0px));
@@ -481,7 +503,8 @@ body.page-full-gallery .gallery-bar__brand {
 }
 
 body.page-home .gallery-bar__brand.gallery-bar__brand--open,
-body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open {
+body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open,
+body.page-rates .gallery-bar__brand.gallery-bar__brand--open {
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -490,7 +513,8 @@ body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open {
 }
 
 body.page-home .gallery-bar__brand::before,
-body.page-full-gallery .gallery-bar__brand::before {
+body.page-full-gallery .gallery-bar__brand::before,
+body.page-rates .gallery-bar__brand::before {
   content: none;
 }
 
@@ -507,14 +531,23 @@ body.page-full-gallery .gallery-bar__menu-link:visited,
 body.page-full-gallery .gallery-bar__menu-link:hover,
 body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__title,
 body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-link,
-body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-link:visited {
+body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-link:visited,
+body.page-rates .gallery-bar__title,
+body.page-rates .gallery-bar__menu-link,
+body.page-rates .gallery-bar__menu-link:visited,
+body.page-rates .gallery-bar__menu-link:hover,
+body.page-rates .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__title,
+body.page-rates .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-link,
+body.page-rates .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-link:visited {
   color: #ffffff;
 }
 
 body.page-home .gallery-bar__menu-icon span,
 body.page-home .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-icon span,
 body.page-full-gallery .gallery-bar__menu-icon span,
-body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-icon span {
+body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-icon span,
+body.page-rates .gallery-bar__menu-icon span,
+body.page-rates .gallery-bar__brand.gallery-bar__brand--open .gallery-bar__menu-icon span {
   background: #ffffff;
 }
 
@@ -664,14 +697,18 @@ body::after {
   background-repeat: no-repeat;
 }
 
-/* Gallery page: restrained gradient (primary site shell) */
-body:not(.page-contact):not(.page-profile):not(.page-home):not(.page-full-gallery) {
+/* Legacy shell pages (not home / gallery / rates / contact / profile). */
+body:not(.page-contact):not(.page-profile):not(.page-home):not(.page-full-gallery):not(.page-rates) {
   background: #F0F0F0;
   background-attachment: scroll;
 }
 
-body:not(.page-contact):not(.page-profile):not(.page-home):not(.page-full-gallery)::after {
-  /* Disable the blurred photo layer on gallery page */
+body:not(.page-contact):not(.page-profile):not(.page-home):not(.page-full-gallery):not(.page-rates)::after {
+  background-image: none;
+  filter: none;
+}
+
+body.page-rates::after {
   background-image: none;
   filter: none;
 }
@@ -769,27 +806,37 @@ body.page-home::after {
   display: none;
 }
 
-/* Top-left Instagram + email — vertically aligned with `.gallery-bar__anchor` / menu pill. */
-.header-social {
-  position: absolute;
-  top: calc((128px + env(safe-area-inset-top, 0px)) / 2 - 12px);
+/* Top-left Instagram + email — document-attached (scrolls with the page). */
+.header-social,
+body.page-home .header-social,
+body.page-full-gallery .header-social,
+body.page-rates .header-social {
+  position: absolute !important;
+  top: calc((128px + env(safe-area-inset-top, 0px)) / 2) !important;
   /* Match the hamburger bars' inset from the right: pill margin + padding + icon centering. */
   left: calc(
     env(safe-area-inset-left, 0px) + 2.4rem + var(--gallery-pill-pad-inline) + (40px - 18px) / 2 -
       (40px - 26px) / 2
-  );
+  ) !important;
+  right: auto !important;
+  bottom: auto !important;
   transform: translateY(-50%);
-  z-index: 12;
-  display: flex;
+  z-index: 40 !important;
+  display: flex !important;
   align-items: center;
   gap: 0.85rem;
+  margin: 0;
+  padding: 0;
   pointer-events: auto;
+  /* White + difference → black on peach, white on dark (same as menu). */
+  mix-blend-mode: difference;
+  filter: none;
+  isolation: auto;
 }
 
 .header-social.header-social--scroll-hidden {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(-50%);
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
 .header-social__link {
@@ -802,7 +849,7 @@ body.page-home::after {
   background: none;
   border: none;
   box-shadow: none;
-  color: #000000;
+  color: #ffffff;
   text-decoration: none;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
@@ -815,18 +862,18 @@ body.page-home::after {
 }
 
 .header-social__link:hover {
-  opacity: 0.72;
+  opacity: 0.85;
 }
 
-body.page-full-gallery .header-social__link {
-  color: #000000;
+body.page-full-gallery .header-social__link,
+body.page-home .header-social__link,
+body.page-rates .header-social__link {
+  color: #ffffff;
 }
 
-body.page-home .header-social__link {
-  color: #000000;
-}
-
-body.page-home .header-social__link:hover {
+body.page-home .header-social__link:hover,
+body.page-full-gallery .header-social__link:hover,
+body.page-rates .header-social__link:hover {
   opacity: 0.85;
 }
 
@@ -1322,8 +1369,8 @@ body.page-full-gallery .onepage-section__heading {
   padding-top: clamp(0.65rem, 1.8vw, 1.1rem);
 }
 
-/* Bio (with nested rates) sits flush against contact — no atmosphere strip before the form. */
-.page--onepage .onepage-section--home:has(.onepage-section--rates) + .onepage-section--contact {
+/* Bio sits flush against contact — no atmosphere strip before the form. */
+.page--onepage .onepage-section--home + .onepage-section--contact {
   margin-top: 0;
   padding-top: clamp(0.65rem, 1.8vw, 1.1rem);
 }
@@ -1340,13 +1387,13 @@ body.page-home .page--onepage .onepage-section--contact .contact-bg {
 
 body.page-home .page--onepage .onepage-section--contact {
   background: var(--contact-field);
-  /* Home has no contact photo, so don't reserve a 3:2 frame. That frame
-     centered the form and left a tall peach gap under the bio on laptops. */
+  /* Home has no contact photo, so don't reserve a 3:2 frame. */
   aspect-ratio: auto;
   height: auto;
   min-height: 0;
   align-items: flex-start;
   justify-content: flex-start;
+  overflow: visible;
 }
 
 body.page-home .page--onepage .onepage-section--contact .contact {
@@ -1354,6 +1401,158 @@ body.page-home .page--onepage .onepage-section--contact .contact {
   max-height: none;
   align-items: stretch;
   transform: none;
+}
+
+/* Mobile/tablet: contact-layout is a pass-through wrapper — same single-column
+   form as before the desktop slideshow pair. */
+@media (max-width: 1023px) {
+  body.page-home .page--onepage .onepage-section--contact {
+    /* Wave height + gap so “Get In Touch” clears the bio border. */
+    margin-top: 0 !important;
+    padding-top: calc(clamp(30px, 4.8vw, 74px) + 1.125rem) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Keep the bio→contact wave overlapping the black band by 1px. */
+  body.page-home .page--onepage .onepage-section--contact > .section-wave {
+    top: -1px;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-rates-slideshow {
+    display: none !important;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-layout {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-layout .contact {
+    display: block;
+    flex: none;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-layout .contact__card {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: auto;
+    height: auto;
+    overflow: visible;
+  }
+}
+
+/* Desktop/laptop: rates slideshow | contact card at matched 3:4 height. */
+@media (min-width: 1024px) {
+  body.page-home .home-bio-cycle {
+    display: none !important;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact {
+    /* Wave height + breathing room so panels sit fully below the bio join. */
+    padding-top: calc(clamp(30px, 4.8vw, 74px) + clamp(3.75rem, 6vw, 5.5rem)) !important;
+    padding-bottom: clamp(5rem, 10vw, 8rem) !important;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-layout {
+    /* Wide enough for height-matched 3:4 slideshow + form without side clip. */
+    width: min(100%, 100rem);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: clamp(2.75rem, 5vw, 5rem);
+    padding-inline: clamp(1.25rem, 3vw, 2.75rem);
+    box-sizing: border-box;
+    position: relative;
+    /* Above .section-wave (z-index: 2) so the bio join never masks the panels. */
+    z-index: 3;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-rates-slideshow {
+    flex: 0 1 auto;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    align-self: stretch;
+    margin-left: 0;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-rates-slideshow__frame {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    height: auto;
+    width: auto;
+    max-width: 100%;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: calc(var(--radius-md) + 2px);
+    background: #000000;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.06),
+      0 18px 40px rgba(0, 0, 0, 0.28);
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-rates-slideshow__img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    object-position: center center;
+    opacity: 0;
+    transition: opacity 0.75s ease;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-rates-slideshow__img.is-active {
+    opacity: 1;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact:not(.is-contact-reveal-open) .contact-rates-slideshow__img {
+    transition: none;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-layout .contact {
+    flex: 1 1 28rem;
+    width: auto;
+    max-width: min(40rem, 100%);
+    min-width: 0;
+    margin: 0;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+
+  body.page-home .page--onepage .onepage-section--contact .contact-layout .contact__card {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: auto;
+    height: auto;
+    box-sizing: border-box;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.page-home .page--onepage .onepage-section--contact .contact-rates-slideshow__img {
+    transition: none;
+  }
 }
 
 /* Fluid join: the black band above dips into the contact field on a wave edge. */
@@ -2098,12 +2297,12 @@ body.page-home .home-bio-row .home-intro {
   gap: 0.35em;
   box-sizing: border-box;
   margin: 0;
-  flex: 1 1 0;
-  width: auto;
+  flex: 1 1 auto;
+  width: max-content;
   min-width: 0;
-  max-width: 11.5rem;
+  max-width: 100%;
   min-height: 3.5rem;
-  padding: 0.8em 1em;
+  padding: 0.8em 1.25em;
   border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 0.55rem;
   --cta-wipe-fill: linear-gradient(#ffffff, #ffffff);
@@ -2118,10 +2317,11 @@ body.page-home .home-bio-row .home-intro {
   text-decoration: none;
   text-transform: none;
   white-space: nowrap;
+  overflow: visible;
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  font-size: clamp(1.25rem, 2.6vw, 1.55rem);
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   line-height: 1;
   cursor: pointer;
   pointer-events: auto;
@@ -2297,6 +2497,48 @@ body.page-home .home-bio-row .home-intro {
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.rates__path-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.85rem;
+  width: min(100%, 22rem);
+  margin: 0 auto;
+}
+
+.rates__path-choice {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.35rem;
+  padding: 0.85rem 1.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: clamp(0.92rem, 1.7vw, 1.05rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.rates__path-choice:hover,
+.rates__path-choice:focus-visible {
+  background: #ffffff;
+  color: #111111;
+  border-color: #ffffff;
+  outline: none;
+}
+
 .rates.is-open .rates__panel-inner,
 .onepage-section--rates.is-open .rates__panel-inner {
   opacity: 1;
@@ -2311,7 +2553,7 @@ body.page-home .home-bio-row .home-intro {
 
 .rates__table {
   width: 100%;
-  max-width: 52rem;
+  max-width: 58rem;
   margin-inline: auto;
   border-collapse: separate;
   border-spacing: 0;
@@ -2320,8 +2562,8 @@ body.page-home .home-bio-row .home-intro {
 
 .rates__table th,
 .rates__table td {
-  width: 50%;
-  padding: 0.85rem 1.25rem;
+  width: 33.333%;
+  padding: 0.85rem 0.85rem;
   vertical-align: top;
   text-align: center;
   border: none;
@@ -2357,11 +2599,23 @@ body.page-home .home-bio-row .home-intro {
 .rates__price {
   display: inline-block;
   font-family: var(--font-heading);
-  font-size: clamp(2.75rem, 7vw, 4rem);
+  font-size: clamp(2.35rem, 5.5vw, 3.5rem);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.03em;
   color: #ffffff;
+}
+
+.rates__price-unit {
+  display: inline-block;
+  margin-left: 0.12em;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: rgba(255, 255, 255, 0.78);
+  vertical-align: 0.55em;
 }
 
 .rates__table tbody td {
@@ -2414,7 +2668,7 @@ body.page-home .home-bio-row .home-intro {
 }
 
 @media (max-width: 640px) {
-  /* Flatten the table into a single column and place Artist Set, then Event Coverage. */
+  /* Flatten the table into a single column: 45 min → 90 min → events. */
   .rates__table {
     display: grid;
     grid-template-columns: 1fr;
@@ -2470,6 +2724,23 @@ body.page-home .home-bio-row .home-intro {
 
   .rates__table tbody tr:nth-child(2) td:nth-child(2) {
     grid-row: 6;
+    padding-bottom: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .rates__table thead th:nth-child(3) {
+    grid-row: 7;
+    padding-top: 0.5rem;
+    z-index: 4;
+    background-color: #000000;
+  }
+
+  .rates__table tbody tr:nth-child(1) td:nth-child(3) {
+    grid-row: 8;
+  }
+
+  .rates__table tbody tr:nth-child(2) td:nth-child(3) {
+    grid-row: 9;
   }
 
   .rates__row--price td {
@@ -2578,7 +2849,6 @@ body.page-home .home-bio-row .home-intro {
     --bio-row-pad-bottom: clamp(4.75rem, 8vw, 7rem);
   }
 
-  .page--onepage .onepage-section--home:has(.onepage-section--rates) + .onepage-section--contact,
   .page--onepage .onepage-section--contact {
     /* Clear the bio→contact wave, then add reading space above the heading. */
     --contact-card-offset-y: 0px;
@@ -2644,8 +2914,9 @@ body.page-home .home-bio-row .home-intro {
     gap: var(--space-4);
   }
 
-  /* Sit under the bio copy column so CTAs center below Who Am I? */
-  .home-bio-inner > .onepage-section--rates {
+  /* Sit under the bio copy column so CTAs center below About Zach. */
+  .home-bio-inner > .onepage-section--rates,
+  .home-bio-inner > .home-bio-expand-reveal--actions {
     grid-column: 2;
     grid-row: 2;
     margin: 0;
@@ -2660,19 +2931,20 @@ body.page-home .home-bio-row .home-intro {
     margin-top: 1.75rem;
     margin-inline: auto;
     width: 100%;
-    max-width: min(26rem, 100%);
-    gap: 0.75rem;
+    max-width: min(40rem, 100%);
+    gap: 1rem;
   }
 
   .home-cta,
   .home-bio-row .home-start-btn.home-start-btn--pov,
   .home-cta.rates__toggle {
-    flex: 1 1 0;
-    max-width: 12.25rem;
-    min-height: 3.55rem;
-    padding: 0.8em 1em;
+    flex: 1 1 auto;
+    width: max-content;
+    max-width: 100%;
+    min-height: 4.1rem;
+    padding: 0.9em 1.4em;
     border-radius: 0.55rem;
-    font-size: clamp(1.4rem, 1.7vw, 1.7rem);
+    font-size: clamp(1.65rem, 2.1vw, 2.05rem);
   }
 
   .rates__panel-inner {
@@ -2681,7 +2953,7 @@ body.page-home .home-bio-row .home-intro {
   }
 
   .rates__table {
-    max-width: min(40rem, 100%);
+    max-width: min(52rem, 100%);
   }
 
   .home-bio-row .home-bio-picture,
@@ -3475,7 +3747,8 @@ body.page-full-gallery .full-gallery-folder-nav {
     max-height: calc(100dvh - 128px - env(safe-area-inset-top, 0px) - 2.5rem);
     overflow: visible;
     pointer-events: none;
-    /* Appear only once the peach→black gallery fade has finished. */
+    /* Appear only once the peach→black gallery fade has finished.
+       Per-label scale/opacity follows pointer proximity (see onepage.js). */
     opacity: 0;
     visibility: hidden;
     transition:
@@ -3573,22 +3846,26 @@ body.page-full-gallery .full-gallery-folder-nav {
     width: 100%;
     /* Was the list's `gap: 2rem`. Carrying it as item padding leaves no dead
        strip between labels, so a wheel anywhere over the index scrolls it. */
-    padding-block: 1rem;
+    padding-block: 1.15rem;
     pointer-events: auto;
   }
 
   body.page-full-gallery .full-gallery-folder-nav__item:first-child {
-    padding-top: 0;
+    padding-top: 0.35rem;
   }
 
   body.page-full-gallery .full-gallery-folder-nav__item:last-child {
-    padding-bottom: 0;
+    padding-bottom: 0.35rem;
   }
 
   body.page-full-gallery .full-gallery-folder-nav__link {
+    /* 0 = idle (85%), 1 = nearest the pointer (full size). Opacity is hover-only. */
+    --folder-nav-t: 0;
     display: block;
     position: relative;
-    padding: 0;
+    /* Invisible hit padding — keeps the type where it was, bigger click/hover target. */
+    padding: 0.55rem 0.9rem 0.55rem 0.55rem;
+    margin: -0.55rem -0.9rem -0.55rem -0.55rem;
     border: none;
     background: none;
     color: #000000;
@@ -3601,20 +3878,35 @@ body.page-full-gallery .full-gallery-folder-nav {
     text-decoration: none;
     text-align: left;
     rotate: 22deg;
-    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.5;
+    transform: translate3d(
+        calc(var(--folder-nav-t) * 0.35rem),
+        calc(var(--folder-nav-t) * -0.05rem),
+        0
+      )
+      scale(calc(0.85 + (var(--folder-nav-t) * 0.15)));
     transform-origin: left center;
     transition:
-      transform 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
+      transform 70ms linear,
+      opacity 120ms ease,
       color 0.2s ease;
+    will-change: transform, opacity;
     box-shadow: none;
     overflow-wrap: anywhere;
   }
 
   body.page-full-gallery .full-gallery-folder-nav__link:hover,
   body.page-full-gallery .full-gallery-folder-nav__link:focus-visible {
+    --folder-nav-t: 1;
+    opacity: 1;
+    /* Classic pop: nudge out + full size, stronger than proximity alone. */
     transform: translate3d(0.85rem, -0.12rem, 0) scale(1.18);
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
+      opacity 120ms ease,
+      color 0.2s ease;
+    z-index: 12;
     color: #000000;
-    z-index: 2;
     outline: none;
   }
 }
@@ -3642,12 +3934,22 @@ html.is-page-scaled body.page-full-gallery .full-gallery-folder-nav__link {
 }
 
 @media (min-width: 769px) and (prefers-reduced-motion: reduce) {
+  body.page-full-gallery .full-gallery-folder-nav:not([hidden]) {
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+  }
+
   body.page-full-gallery .full-gallery-folder-nav__link {
-    transition: color 0.2s ease;
+    --folder-nav-t: 0;
+    opacity: 0.5;
+    transform: none;
+    transition: color 0.2s ease, opacity 0.2s ease;
   }
 
   body.page-full-gallery .full-gallery-folder-nav__link:hover,
   body.page-full-gallery .full-gallery-folder-nav__link:focus-visible {
+    opacity: 1;
     transform: translate3d(0.5rem, 0, 0) scale(1.1);
   }
 }
@@ -5051,8 +5353,10 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
    */
   body.page-home .gallery-bar__brand,
   body.page-full-gallery .gallery-bar__brand,
+  body.page-rates .gallery-bar__brand,
   body.page-home .gallery-bar__brand.gallery-bar__brand--open,
-  body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open {
+  body.page-full-gallery .gallery-bar__brand.gallery-bar__brand--open,
+  body.page-rates .gallery-bar__brand.gallery-bar__brand--open {
     top: calc(env(safe-area-inset-top, 0px) + (104px - 52px) / 2);
     right: max(1rem, env(safe-area-inset-right, 0px));
     left: auto;
@@ -5066,9 +5370,12 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
     display: none;
   }
 
-  .header-social {
-    top: calc((104px + env(safe-area-inset-top, 0px)) / 2);
-    left: max(1.15rem, env(safe-area-inset-left, 0px));
+  .header-social,
+  body.page-home .header-social,
+  body.page-full-gallery .header-social,
+  body.page-rates .header-social {
+    top: calc((104px + env(safe-area-inset-top, 0px)) / 2) !important;
+    left: max(1.15rem, env(safe-area-inset-left, 0px)) !important;
     gap: 0.55rem;
   }
 
@@ -5196,8 +5503,14 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
     padding-top: 0;
   }
 
+  /* Bio black band must sit flush on the contact wave — any margin shows
+     a peach strip above the squiggle. */
   .page--onepage .onepage-section--home + .onepage-section--contact,
-  .page--onepage .onepage-section--home + .onepage-section--contact,
+  body.page-home .page--onepage .onepage-section--home + .onepage-section--contact {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
   .page--onepage .onepage-section--gallery + .onepage-section--contact {
     margin-top: clamp(0.75rem, 2vh, 1.25rem);
     padding-top: 0;
@@ -5556,20 +5869,20 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
   .home-bio-actions {
     margin-top: 1.75rem;
     margin-inline: auto;
-    max-width: min(22rem, 100%);
+    max-width: min(24rem, 100%);
     gap: 0.65rem;
   }
 
   .home-cta,
   .home-bio-row .home-start-btn.home-start-btn--pov,
   .home-cta.rates__toggle {
-    flex: 1 1 0;
-    width: auto;
-    max-width: 10.5rem;
+    flex: 1 1 auto;
+    width: max-content;
+    max-width: 100%;
     min-height: 3.35rem;
-    padding: 0.75em 0.8em;
+    padding: 0.75em 1em;
     border-radius: 0.5rem;
-    font-size: clamp(1.3rem, 4.8vw, 1.55rem);
+    font-size: clamp(1.2rem, 4.4vw, 1.45rem);
   }
 
   .home-start-btn:not(.home-start-btn--pov) {
@@ -5634,8 +5947,11 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
 }
 
 @media (max-width: 414px) {
-  .header-social {
-    left: max(0.9rem, env(safe-area-inset-left, 0px));
+  .header-social,
+  body.page-home .header-social,
+  body.page-full-gallery .header-social,
+  body.page-rates .header-social {
+    left: max(0.9rem, env(safe-area-inset-left, 0px)) !important;
   }
 
   .gallery-bar__anchor {
@@ -5663,6 +5979,10 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
   }
 
   .page--onepage .onepage-section--home + .onepage-section--contact,
+  body.page-home .page--onepage .onepage-section--home + .onepage-section--contact {
+    margin-top: 0;
+  }
+
   .page--onepage .onepage-section--gallery + .onepage-section--contact {
     margin-top: clamp(0.75rem, 2vh, 1.25rem);
   }
@@ -6130,5 +6450,484 @@ html.is-page-scaled .lightbox__video {
   .lightbox__image,
   .lightbox__video {
     max-height: min(90dvh, 100%);
+  }
+}
+
+/* ——— Rates adventure page ——— */
+body.page-rates {
+  position: relative;
+  color: #f5f5f5;
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* Shorthand beats legacy body rules; size 100% 100% scales with page length. */
+  background:
+    radial-gradient(
+      140% 70% at 50% 0%,
+      rgba(255, 239, 229, 0.14),
+      rgba(255, 239, 229, 0.04) 42%,
+      transparent 72%
+    )
+    center top / 100% 100% no-repeat,
+    #050505;
+  background-attachment: scroll;
+}
+
+/* Layer kept for boot structure; body paint is the real full-page backdrop. */
+body.page-rates .site-viewport-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  transform: none;
+  pointer-events: none;
+}
+
+body.page-rates .rates-page-bg {
+  display: none;
+}
+
+body.page-rates .page-center-title,
+body.page-rates a.page-center-title {
+  color: #ffffff;
+}
+
+body.page-rates a.page-center-title:hover {
+  color: #ffffff;
+  background: transparent;
+  opacity: 0.85;
+}
+
+/* Rates inherits the global fixed header-social rules above. */
+
+body.page-rates .page--rates {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    calc(128px + env(safe-area-inset-top, 0px) + 1.5rem)
+    max(1.25rem, env(safe-area-inset-right, 0px))
+    max(2.5rem, env(safe-area-inset-bottom, 0px))
+    max(1.25rem, env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.rates-page-layout {
+  width: min(40rem, 100%);
+  margin: 0 auto;
+}
+
+.rates-adventure {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rates-adventure__viewport,
+.rates-adventure__contact {
+  width: 100%;
+}
+
+.rates-adventure__step {
+  text-align: left;
+}
+
+.rates-adventure__choices {
+  margin-inline: 0;
+}
+
+.rates-adventure__viewport {
+  position: relative;
+  /* Height follows the active step; clip only sideways during slides. */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.rates-adventure__step {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(18%, 0, 0);
+  transition:
+    opacity 0.38s var(--ease-out),
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.38s;
+}
+
+.rates-adventure__step.is-active {
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.rates-adventure__step.is-enter-forward {
+  animation: rates-step-in-forward 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rates-adventure__step.is-enter-back {
+  animation: rates-step-in-back 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rates-adventure__step.is-leave-forward {
+  animation: rates-step-out-forward 0.36s var(--ease-out) both;
+}
+
+.rates-adventure__step.is-leave-back {
+  animation: rates-step-out-back 0.36s var(--ease-out) both;
+}
+
+@keyframes rates-step-in-forward {
+  from {
+    opacity: 0;
+    transform: translate3d(18%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rates-step-in-back {
+  from {
+    opacity: 0;
+    transform: translate3d(-18%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rates-step-out-forward {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-14%, 0, 0);
+  }
+}
+
+@keyframes rates-step-out-back {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(14%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rates-adventure__step,
+  .rates-adventure__step.is-enter-forward,
+  .rates-adventure__step.is-enter-back,
+  .rates-adventure__step.is-leave-forward,
+  .rates-adventure__step.is-leave-back {
+    animation: none !important;
+    transition: opacity 0.15s ease;
+    transform: none !important;
+  }
+}
+
+.rates-adventure__eyebrow {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rates-adventure__heading {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 7vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.02;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.rates-adventure__lede {
+  margin: 0 0 1.75rem;
+  max-width: 28rem;
+  font-family: var(--font-body);
+  font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.rates-adventure__back {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 1.25rem;
+  padding: 0.35rem 0;
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.rates-adventure__back:hover,
+.rates-adventure__back:focus-visible {
+  color: #ffffff;
+  outline: none;
+}
+
+.rates-adventure__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: min(100%, 34rem);
+}
+
+/* Match homepage bio Gallery / Rates CTAs. */
+.rates-adventure__choice {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.8em 1.35em;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 0.55rem;
+  --cta-wipe-fill: linear-gradient(#ffffff, #ffffff);
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: var(--cta-wipe-fill);
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 0%;
+  color: rgba(255, 255, 255, 0.96);
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: none;
+  white-space: normal;
+  text-wrap: balance;
+  text-align: center;
+  overflow: visible;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color 0.25s ease,
+    background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    color var(--duration-fast) var(--ease-out);
+}
+
+.rates-adventure__choice:hover,
+.rates-adventure__choice:focus-visible {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: var(--cta-wipe-fill);
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 100%;
+  color: #111111;
+  outline: none;
+}
+
+.rates-adventure__choice:active {
+  transform: scale(0.985);
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #111111;
+}
+
+.rates-adventure__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.25rem 2.5rem;
+  margin: 0.35rem 0 1.35rem;
+}
+
+.rates-adventure__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.rates-adventure__price-value {
+  font-family: var(--font-heading);
+  font-size: clamp(3.4rem, 10vw, 5rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.rates-adventure__price-unit {
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.rates-adventure__deliver {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  padding-bottom: 0.2rem;
+}
+
+.rates-adventure__deliver-count {
+  font-family: var(--font-heading);
+  font-size: clamp(3.4rem, 10vw, 5rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.rates-adventure__deliver-label {
+  font-family: var(--font-heading);
+  font-size: clamp(0.95rem, 2.1vw, 1.15rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.rates-adventure__facts-label {
+  margin: 0 0 0.65rem;
+  max-width: 28rem;
+  font-family: var(--font-heading);
+  font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.rates-adventure__facts {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+  max-width: 28rem;
+}
+
+.rates-adventure__facts li {
+  font-family: var(--font-body);
+  font-size: clamp(1.1rem, 2.4vw, 1.3rem);
+  line-height: 1.45;
+  color: rgba(238, 238, 238, 0.9);
+}
+
+.rates-adventure__facts li::before {
+  content: "·";
+  display: inline-block;
+  width: 1rem;
+  margin-right: 0.15rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.rates-adventure__noscript {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.rates-adventure__noscript a {
+  color: #ffffff;
+}
+
+.rates-adventure__contact {
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.rates-adventure__contact[hidden] {
+  display: none !important;
+}
+
+body.page-rates .rates-adventure__contact .contact {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body.page-rates .rates-adventure__contact .contact__card {
+  background: rgba(18, 18, 20, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+body.page-rates .rates-adventure__contact .contact__heading,
+body.page-rates .rates-adventure__contact .contact__intro,
+body.page-rates .rates-adventure__contact .contact__label,
+body.page-rates .rates-adventure__contact .contact__label-note,
+body.page-rates .rates-adventure__contact .contact__instagram-label {
+  color: #f5f5f5;
+}
+
+body.page-rates .rates-adventure__contact .contact__intro-link {
+  color: #ffffff;
+}
+
+@media (min-width: 720px) {
+  .rates-adventure__choices {
+    flex-direction: row;
+    width: auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .rates-adventure__choice {
+    flex: 1 1 auto;
+    width: max-content;
+    min-width: min(100%, 16rem);
+    max-width: 100%;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rates-adventure__choice {
+    min-height: 4.1rem;
+    padding: 0.9em 1.5em;
+    font-size: clamp(1.45rem, 1.9vw, 1.85rem);
   }
 }

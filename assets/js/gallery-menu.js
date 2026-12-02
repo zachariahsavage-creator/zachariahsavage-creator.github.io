@@ -39,7 +39,8 @@ window.setupGalleryBarMenu = function setupGalleryBarMenu(options) {
     if (!overlayEls.length) return false;
     return (
       document.body.classList.contains("page-home") ||
-      document.body.classList.contains("page-full-gallery")
+      document.body.classList.contains("page-full-gallery") ||
+      document.body.classList.contains("page-rates")
     );
   }
 

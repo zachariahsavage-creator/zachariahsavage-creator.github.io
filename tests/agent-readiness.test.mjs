@@ -66,6 +66,8 @@ test("machine-readable agent files exist", () => {
   for (const rel of [
     "llms.txt",
     "index.md",
+    "rates.md",
+    "rates.html",
     "full-gallery.md",
     "404.md",
     "404.html",
@@ -83,8 +85,8 @@ test("llms.txt includes when-to-use guidance", () => {
   assert.match(body, /^# Zach Savage Photography/m);
   assert.match(body, /## When to use this site/i);
   assert.match(body, /concert|live-music|event photography/i);
-  assert.match(body, /Artist Set|\$100|Event Coverage|\$250/);
-  assert.match(body, /zachariahsavage@gmail\.com/);
+  assert.match(body, /\$75|\$125|\$100\/hr|headlining|2 hour minimum/i);
+  assert.match(body, /zachsavage\.works@gmail\.com/);
 });
 
 test("404 markdown recovery points at sitemap and llms.txt", () => {
@@ -111,7 +113,20 @@ test("homepage has brand H1 and 500+ chars without JS", () => {
   );
   assert.match(text, /Zach Savage/);
   assert.match(text, /Toronto/);
-  assert.match(text, /\$100|\$250/);
+  assert.match(text, /Rates|Gallery/);
+});
+
+test("rates page lists packages and delivery counts", () => {
+  const html = read("rates.html");
+  const text = visibleText(html);
+  assert.match(text, /Event coverage|Artist set/i);
+  assert.match(text, /\$75/);
+  assert.match(text, /\$125/);
+  assert.match(text, /\$100/);
+  assert.match(text, /\b25\b/);
+  assert.match(text, /\b40\b/);
+  assert.match(text, /\b30\b/);
+  assert.match(text, /edited photos|edited images/i);
 });
 
 test("middleware negotiates Accept and sets Vary", () => {

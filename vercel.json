@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/(index\\.md|full-gallery\\.md|404\\.md|llms\\.txt)",
+      "source": "/(index\\.md|full-gallery\\.md|rates\\.md|404\\.md|llms\\.txt)",
       "headers": [
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
         { "key": "Vary", "value": "Accept, Accept-Encoding" },
@@ -58,6 +58,16 @@
         {
           "key": "Link",
           "value": "</full-gallery.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\""
+        }
+      ]
+    },
+    {
+      "source": "/rates.html",
+      "headers": [
+        { "key": "Vary", "value": "Accept, Accept-Encoding" },
+        {
+          "key": "Link",
+          "value": "</rates.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\""
         }
       ]
     },
