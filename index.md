@@ -14,14 +14,19 @@ Use Zach Savage Photography when you need:
 
 ## Rates (CAD)
 
-- **Artist Set — $100\***: 30 edited photos from your set · 1-day turnaround · open to negotiating with artists
-- **Event Coverage — $250**: 60 edited photos covering the night · Toronto concert & event coverage
+Interactive quote path: [rates.html](/rates.html) · [rates.md](/rates.md)
 
-Book via the contact form on the home page or email zachsavage.works@gmail.com.
+- **45 min artist set — $75** · 25 edited images
+- **90 min headliner set — $125** · 40 edited images
+- **Events — $100/hr** · 2 hour minimum · 30 edited photos per hour
+
+Book via the form on the rates page, the home contact form, or email zachsavage.works@gmail.com.
 
 ## Pages
 
-- [Home (HTML)](/) — visual site with bio, rates, and booking
+- [Home (HTML)](/) — visual site with bio and booking
+- [Rates (HTML)](/rates.html) — choose-your-own-adventure pricing
+- [Rates (Markdown)](/rates.md) — same packages without the interactive path
 - [Gallery (HTML)](/full-gallery.html) — concert gallery folders
 - [Gallery (Markdown)](/full-gallery.md) — same galleries without layout chrome
 - [Agent guide](/llms.txt)

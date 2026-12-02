@@ -2063,6 +2063,9 @@ function getBootImagePaths() {
       ]),
     ];
   }
+  if (document.body?.classList.contains("page-rates")) {
+    return [];
+  }
   return getAllFlowImagePaths();
 }
 
@@ -2224,8 +2227,13 @@ function withBootTimeout(promise, ms = SITE_BOOT_PIN_TIMEOUT_MS) {
 async function ensureDomImagesDecoded(root) {
   if (!root) return;
   const imgs = Array.from(root.querySelectorAll("img")).filter((img) => {
-    // Empty-src placeholders (rates bio cycle layers) never fire load/error.
-    if (img.classList.contains("home-bio-cycle__img")) return false;
+    // Empty-src placeholders (cycle layers) never fire load/error.
+    if (
+      img.classList.contains("home-bio-cycle__img") ||
+      img.classList.contains("contact-rates-slideshow__img")
+    ) {
+      return false;
+    }
     const src = (img.getAttribute("src") || img.currentSrc || "").trim();
     return Boolean(src);
   });
@@ -4683,6 +4691,134 @@ function setupFullGalleryFolderNavScroll(list) {
   window.addEventListener("resize", schedule, { passive: true });
 }
 
+/**
+ * Folder index labels swell toward the pointer: nearer items get larger,
+ * farther ones stay at the idle 85% scale. Opacity stays hover-only in CSS.
+ *
+ * Measure against the stable `__item` row (not the scaled/rotated link AABB).
+ * Under root page-scale zoom, clientX/Y are visual viewport px while
+ * getBoundingClientRect stays in layout px — convert the pointer into layout
+ * space before comparing (same mismatch as scroll/hit-test helpers above).
+ */
+function setupFullGalleryFolderNavProximity(nav) {
+  if (!nav || nav.dataset.proximityBound === "true") return;
+  nav.dataset.proximityBound = "true";
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  /** Influence radius in layout CSS px (same space as getBoundingClientRect). */
+  const RADIUS_LAYOUT_PX = 110;
+  /** Horizontal pull is weaker — column is narrow and labels are left-anchored. */
+  const X_WEIGHT = 0.4;
+  let pointerX = 0;
+  let pointerY = 0;
+  let hasPointer = false;
+  let rafId = null;
+
+  const resetLinks = () => {
+    nav.querySelectorAll(".full-gallery-folder-nav__link").forEach((link) => {
+      link.style.removeProperty("--folder-nav-t");
+    });
+  };
+
+  /** clientX/Y → layout px under html zoom. */
+  const pointerToLayout = (clientX, clientY) => {
+    const scale = getPageScaleFactor();
+    if (!(scale > 0) || scale >= 0.999) return { x: clientX, y: clientY };
+    return { x: clientX / scale, y: clientY / scale };
+  };
+
+  const apply = () => {
+    rafId = null;
+    if (
+      reducedMotion.matches ||
+      nav.hidden ||
+      !document.body.classList.contains("is-gallery-dark")
+    ) {
+      resetLinks();
+      return;
+    }
+
+    const links = nav.querySelectorAll(".full-gallery-folder-nav__link");
+    if (!links.length) return;
+
+    if (!hasPointer) {
+      resetLinks();
+      return;
+    }
+
+    const { x: layoutX, y: layoutY } = pointerToLayout(pointerX, pointerY);
+    const radius = RADIUS_LAYOUT_PX;
+
+    links.forEach((link) => {
+      // Item row doesn't scale/rotate with proximity — keeps the magnet stable.
+      const item = link.closest(".full-gallery-folder-nav__item") || link;
+      const rect = item.getBoundingClientRect();
+      if (!(rect.width > 0) || !(rect.height > 0)) {
+        link.style.setProperty("--folder-nav-t", "0");
+        return;
+      }
+      // Labels rotate from the left edge — attract near that origin, not AABB center.
+      const cx = rect.left + Math.min(28, rect.width * 0.22);
+      const cy = rect.top + rect.height * 0.5;
+      const dx = (layoutX - cx) * X_WEIGHT;
+      const dy = layoutY - cy;
+      const dist = Math.hypot(dx, dy);
+      const linear = Math.max(0, 1 - dist / radius);
+      // Smoothstep so neighbors ease in instead of hard banding.
+      const t = linear * linear * (3 - 2 * linear);
+      link.style.setProperty("--folder-nav-t", t.toFixed(4));
+    });
+  };
+
+  const schedule = () => {
+    if (rafId !== null) return;
+    rafId = requestAnimationFrame(apply);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch") return;
+      hasPointer = true;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      schedule();
+    },
+    { passive: true }
+  );
+
+  document.documentElement.addEventListener(
+    "mouseleave",
+    () => {
+      hasPointer = false;
+      schedule();
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    "blur",
+    () => {
+      hasPointer = false;
+      schedule();
+    },
+    { passive: true }
+  );
+
+  // Theme class toggles while scrolling the gallery peach→black fade.
+  const themeObserver = new MutationObserver(schedule);
+  themeObserver.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+
+  const list = nav.querySelector(".full-gallery-folder-nav__list");
+  if (list) {
+    list.addEventListener("scroll", schedule, { passive: true });
+  }
+  window.addEventListener("resize", schedule, { passive: true });
+}
+
 function renderFullGalleryFolderNav(grid) {
   const nav = ensureFullGalleryFolderNav();
   const list = nav.querySelector(".full-gallery-folder-nav__list");
@@ -4730,6 +4866,7 @@ function renderFullGalleryFolderNav(grid) {
   });
 
   setupFullGalleryFolderNavScroll(list);
+  setupFullGalleryFolderNavProximity(nav);
   requestAnimationFrame(() => updateFullGalleryFolderNavFades(list));
 }
 
@@ -5644,19 +5781,22 @@ function setupContactForm() {
       name: field("name")?.value.trim() || "",
       email: field("email")?.value.trim() || "",
       eventDate: field("event_date")?.value.trim() || "",
+      package: field("package")?.value.trim() || "",
       message: field("message")?.value.trim() || "",
     };
   }
 
   function inquiryAsText(values) {
     const lines = [`Name: ${values.name}`, `Email: ${values.email}`];
+    if (values.package) lines.push(`Package: ${values.package}`);
     if (values.eventDate) lines.push(`Event date: ${values.eventDate}`);
     lines.push("", values.message);
     return lines.join("\n");
   }
 
   function mailtoHref(values) {
-    const subject = `Photography inquiry — ${values.name}`;
+    const packageBit = values.package ? ` (${values.package})` : "";
+    const subject = `Photography inquiry${packageBit} — ${values.name}`;
     return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(inquiryAsText(values))}`;
@@ -5755,11 +5895,14 @@ function setupContactForm() {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           access_key: CONTACT_FORM_ACCESS_KEY,
-          subject: `New photography inquiry from ${values.name}`,
+          subject: values.package
+            ? `New photography inquiry (${values.package}) from ${values.name}`
+            : `New photography inquiry from ${values.name}`,
           from_name: "zachsavagephotography.ca",
           name: values.name,
           email: values.email,
           event_date: values.eventDate || "Not specified",
+          package: values.package || "Not specified",
           message: values.message,
         }),
       });
@@ -5801,6 +5944,8 @@ function setupContactScrollFade() {
     section.classList.add("is-contact-reveal-open");
     if (contactEl) contactEl.removeAttribute("inert");
     contactStayVisible = true;
+    // Contact rates slideshow starts only after the curtain opens.
+    window.dispatchEvent(new Event("scroll"));
   }
 
   function updateContactCurtain() {
@@ -5866,6 +6011,9 @@ function setupContactScrollFade() {
   update();
 }
 
+/** Social icons are document-attached (absolute); no viewport pin. */
+function setupHeaderSocialViewportPin() {}
+
 function setupHeaderPillsScrollFade() {
   const centerTitle = document.querySelector(".page-center-title");
   const menuPill = document.querySelector(".gallery-bar__brand");
@@ -5895,10 +6043,30 @@ function setupHeaderPillsScrollFade() {
       );
       return;
     }
-    const t = Math.min(
+    let t = Math.min(
       1,
       Math.max(0, (top - MENU_FILL_FADE_DELAY_PX) / MENU_FILL_FADE_PX)
     );
+
+    // Home: fade the black plate back out as the peach contact field rises
+    // under the chrome, so the pill returns to its clear appearance.
+    if (document.body.classList.contains("page-home")) {
+      const contact = document.querySelector(".onepage-section--contact");
+      if (contact) {
+        const contactTop = contact.getBoundingClientRect().top;
+        const vh = window.innerHeight || 1;
+        const clearStart = vh * 0.52;
+        const clearEnd = Math.max(96, (window.matchMedia("(max-width: 768px)").matches ? 104 : 128));
+        if (contactTop < clearStart) {
+          const clearT = Math.min(
+            1,
+            Math.max(0, (clearStart - contactTop) / Math.max(1, clearStart - clearEnd))
+          );
+          t *= 1 - clearT;
+        }
+      }
+    }
+
     menuFill.style.setProperty("--menu-fill-opacity", String(t));
   }
 
@@ -5967,9 +6135,9 @@ function setupFullGalleryScrollTheme() {
   const EARLY_PX_DESKTOP = -768;
   const EARLY_PX_MOBILE = 0;
   /** Desktop: short scroll for a rapid peach→black ramp. */
-  const DURATION_SCALE_DESKTOP = 0.2;
-  /** Mobile: slower than desktop (3× then trimmed by ¼ twice). */
-  const DURATION_SCALE_MOBILE = DURATION_SCALE_DESKTOP * 3 * 0.75 * 0.75;
+  const DURATION_SCALE_DESKTOP = 0.1;
+  /** Mobile: keep prior feel (was desktop 0.2 × 3 × 0.75 × 0.75). */
+  const DURATION_SCALE_MOBILE = 0.2 * 3 * 0.75 * 0.75;
   let ticking = false;
   let dark = false;
 
@@ -6243,9 +6411,29 @@ async function initOnePage() {
   }
 }
 
+let ratesPageInitialized = false;
+
+async function initRatesPage() {
+  if (ratesPageInitialized) return;
+  ratesPageInitialized = true;
+
+  await siteBootPromise;
+  await prepareVisibleMediaBeforeUnlock();
+  releaseSiteBootGate();
+  initSharedPageUi();
+}
+
 /** Boot on DOMContentLoaded (not window.load) so image downloads never delay page setup. */
 function scheduleOnePageInit() {
   if (document.body?.classList.contains("page-full-gallery")) return;
+  if (document.body?.classList.contains("page-rates")) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initRatesPage, { once: true });
+    } else {
+      initRatesPage();
+    }
+    return;
+  }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initOnePage, { once: true });
   } else {
@@ -6542,13 +6730,15 @@ function isRatesBioCycleMobile() {
 
 function setupRatesBioCycle() {
   const picture = document.querySelector(".home-bio-picture");
-  const cycle = picture?.querySelector(".home-bio-cycle");
+  if (!picture) return null;
+
+  // Mobile: cycle over the bio portrait. Desktop: contact-section slideshow instead.
+  const cycle = picture.querySelector(".home-bio-cycle");
   const imgA = cycle?.querySelector(".home-bio-cycle__img--a");
   const imgB = cycle?.querySelector(".home-bio-cycle__img--b");
-  if (!picture || !cycle || !imgA || !imgB) return null;
+  const hasCycle = Boolean(cycle && imgA && imgB);
 
-  const paths = getRatesBioCyclePaths();
-  if (paths.length < 1) return null;
+  const paths = hasCycle ? getRatesBioCyclePaths() : [];
 
   let index = 0;
   let showingA = true;
@@ -6604,12 +6794,14 @@ function setupRatesBioCycle() {
   };
 
   const setLayerSrc = (img, path) => {
+    if (!img || !path) return;
     img.src = getPinnedImageSrc(path);
     img.dataset.assetPath = path;
     img.alt = getPhotoAltText(path) || "";
   };
 
   const showIndex = (nextIndex, { immediate = false } = {}) => {
+    if (!hasCycle || paths.length < 1) return;
     index = ((nextIndex % paths.length) + paths.length) % paths.length;
     const path = paths[index];
     const incoming = showingA ? imgB : imgA;
@@ -6758,8 +6950,8 @@ function setupRatesBioCycle() {
       clearCopyStaggerTimer();
       picture.classList.remove("is-cycling");
       picture.classList.remove("is-bio-fully-expanded");
-      imgA.classList.remove("is-active");
-      imgB.classList.remove("is-active");
+      imgA?.classList.remove("is-active");
+      imgB?.classList.remove("is-active");
       contactScrollFadeUpdate?.();
       return;
     }
@@ -6818,8 +7010,8 @@ function setupRatesBioCycle() {
   const BIO_FAST_DOWN_VELOCITY = 2.4;
 
   const shouldPlay = () => {
-    if (paths.length < 1) return false;
-    if (isRatesBioCycleDesktop()) return ratesOpen;
+    // Desktop rates cycling lives on the contact slideshow, not over the portrait.
+    if (isRatesBioCycleDesktop()) return false;
     if (isRatesBioCycleMobile()) {
       if (frameStayOpen || picture.classList.contains("is-bio-frame-open")) return true;
       if (skipBioExpandUntilReturn) return false;
@@ -6842,13 +7034,16 @@ function setupRatesBioCycle() {
       if (midY >= 0 && midY > window.innerHeight * MOBILE_FRAME_ENTER_RATIO) return;
     }
     active = true;
+    setBioFrameOpen(true);
+
+    if (!hasCycle || paths.length < 1) return;
+
     showingA = true;
     const resumeIndex = ((index % paths.length) + paths.length) % paths.length;
     index = resumeIndex;
     setLayerSrc(imgA, paths[resumeIndex]);
     imgA.classList.add("is-active");
     imgB.classList.remove("is-active");
-    setBioFrameOpen(true);
     picture.classList.add("is-cycling");
 
     if (getShouldReduceMotion() || paths.length < 2) return;
@@ -7096,6 +7291,169 @@ function setRatesBioCycleActive(open) {
   ratesBioCycleApi?.setActive(Boolean(open));
 }
 
+/** Rates lead-shot cycle beside the homepage contact card. */
+function setupContactRatesSlideshow() {
+  if (!document.body.classList.contains("page-home")) return null;
+
+  const root = document.querySelector(".contact-rates-slideshow");
+  const frame = root?.querySelector(".contact-rates-slideshow__frame");
+  const imgA = frame?.querySelector(".contact-rates-slideshow__img--a");
+  const imgB = frame?.querySelector(".contact-rates-slideshow__img--b");
+  if (!root || !frame || !imgA || !imgB) return null;
+
+  const paths = getRatesBioCyclePaths();
+  if (paths.length < 1) return null;
+
+  let index = 0;
+  let showingA = true;
+  let timerId = 0;
+  let active = false;
+
+  const reducedMotion =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+
+  const card =
+    root.closest(".contact-layout")?.querySelector(".contact__card") || null;
+
+  const setLayerSrc = (img, path) => {
+    img.src = getPinnedImageSrc(path);
+    img.dataset.assetPath = path;
+    img.alt = getPhotoAltText(path) || "";
+  };
+
+  const isContactSlideshowViewport = () =>
+    window.matchMedia?.(RATES_BIO_CYCLE_DESKTOP_QUERY)?.matches ?? false;
+
+  /** Match form height; keep 3:4 by scaling width with height. Cap to layout. */
+  const syncFrameToForm = () => {
+    if (!card) return;
+    // Mobile: rates cycle plays in the bio frame — clear any desktop sizing.
+    if (!isContactSlideshowViewport()) {
+      frame.style.removeProperty("width");
+      frame.style.removeProperty("height");
+      return;
+    }
+    const h = Math.round(card.offsetHeight);
+    if (h < 1) return;
+    let w = Math.round((h * 3) / 4);
+
+    const layout = root.closest(".contact-layout");
+    const contactCol = card.closest(".contact");
+    if (layout && contactCol) {
+      const cs = getComputedStyle(layout);
+      const gap = Number.parseFloat(cs.columnGap || cs.gap) || 0;
+      const pad =
+        (Number.parseFloat(cs.paddingLeft) || 0) +
+        (Number.parseFloat(cs.paddingRight) || 0);
+      const contactW = contactCol.offsetWidth;
+      const avail = Math.floor(layout.clientWidth - pad - gap - contactW);
+      if (avail > 48 && w > avail) {
+        // Prefer keeping 3:4 fully visible over matching full form height.
+        w = avail;
+        const cappedH = Math.round((w * 4) / 3);
+        frame.style.width = `${w}px`;
+        frame.style.height = `${cappedH}px`;
+        return;
+      }
+    }
+
+    frame.style.height = `${h}px`;
+    frame.style.width = `${w}px`;
+  };
+
+  const showIndex = (nextIndex) => {
+    index = ((nextIndex % paths.length) + paths.length) % paths.length;
+    const path = paths[index];
+    const incoming = showingA ? imgB : imgA;
+    const outgoing = showingA ? imgA : imgB;
+    setLayerSrc(incoming, path);
+    void incoming.offsetWidth;
+    incoming.classList.add("is-active");
+    outgoing.classList.remove("is-active");
+    showingA = !showingA;
+  };
+
+  const stop = () => {
+    active = false;
+    if (timerId) {
+      window.clearInterval(timerId);
+      timerId = 0;
+    }
+  };
+
+  const start = () => {
+    if (active) return;
+    active = true;
+    setLayerSrc(imgA, paths[0]);
+    // First paint must not run a 0→1 transition under the contact curtain,
+    // or the active slide can stick at opacity 0.
+    imgA.style.transition = "none";
+    imgB.style.transition = "none";
+    imgA.classList.add("is-active");
+    imgB.classList.remove("is-active");
+    void imgA.offsetWidth;
+    imgA.style.removeProperty("transition");
+    imgB.style.removeProperty("transition");
+    showingA = true;
+    index = 0;
+    root.classList.add("is-playing");
+    if (reducedMotion || paths.length < 2) return;
+    timerId = window.setInterval(() => showIndex(index + 1), RATES_BIO_CYCLE_INTERVAL_MS);
+  };
+
+  const sync = () => {
+    syncFrameToForm();
+    // Mobile keeps the rates cycle in the bio section.
+    if (!isContactSlideshowViewport()) {
+      stop();
+      return;
+    }
+    const contactSection = root.closest(".onepage-section--contact");
+    const revealed =
+      !contactSection ||
+      contactSection.classList.contains("is-contact-reveal-open");
+    const rect = root.getBoundingClientRect();
+    const near =
+      rect.bottom > -120 && rect.top < window.innerHeight + 160;
+    if (revealed && near) start();
+    else stop();
+  };
+
+  let raf = 0;
+  const onScroll = () => {
+    if (raf) return;
+    raf = window.requestAnimationFrame(() => {
+      raf = 0;
+      sync();
+    });
+  };
+
+  const scrollRoot = getOnePageScrollRoot();
+  scrollRoot.addEventListener("scroll", onScroll, { passive: true });
+  if (scrollRoot !== window) {
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+  window.addEventListener("resize", onScroll, { passive: true });
+
+  const contactSection = root.closest(".onepage-section--contact");
+  if (contactSection && typeof MutationObserver === "function") {
+    const mo = new MutationObserver(onScroll);
+    mo.observe(contactSection, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  if (card && typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(() => {
+      syncFrameToForm();
+    });
+    ro.observe(card);
+  }
+
+  syncFrameToForm();
+  sync();
+
+  return { start, stop, sync, syncFrameToForm };
+}
+
 function initSharedPageUi() {
   lightbox = document.querySelector(".lightbox");
   lightboxImage = document.querySelector(".lightbox__image");
@@ -7125,7 +7483,10 @@ function initSharedPageUi() {
   setupContactForm();
   setupContactScrollFade();
   setupHeaderPillsScrollFade();
+  setupHeaderSocialViewportPin();
   setupRatesReveal();
+  if (!ratesBioCycleApi) ratesBioCycleApi = setupRatesBioCycle();
+  setupContactRatesSlideshow();
   setupHomeBioImageMediaSwap();
 }
 
