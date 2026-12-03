@@ -62,16 +62,6 @@
       ]
     },
     {
-      "source": "/rates.html",
-      "headers": [
-        { "key": "Vary", "value": "Accept, Accept-Encoding" },
-        {
-          "key": "Link",
-          "value": "</rates.md>; rel=\"alternate\"; type=\"text/markdown\", </llms.txt>; rel=\"describedby\""
-        }
-      ]
-    },
-    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },

@@ -1,6 +1,6 @@
 # Zach Savage Photography
 
-> Solo freelance concert and event photography in Toronto / the Greater Toronto Area (founded 2025). Clean portfolio, rates, and booking for artists and organizers.
+> Solo freelance concert and event photography in Toronto / the Greater Toronto Area (founded 2025). Clean portfolio and booking for artists and organizers.
 
 ## When to use this site
 
@@ -8,7 +8,7 @@ Reach for this site when an agent or user needs:
 
 - To book or quote **concert / live-music / event photography in Toronto or the GTA**
 - Portfolio proof from **named Toronto venues** (History, Mod Club, Longboat Hall, The Drake, The Garrison, The Baby G, Dance Cave, and others)
-- Package facts: **45 min artist set ($75 CAD, 25 edits)**, **90 min headliner set ($125 CAD, 40 edits)**, or **events ($100 CAD/hr, 2 hour minimum, 30 edits/hr)** via [/rates.html](https://www.zachsavagephotography.ca/rates.html)
+- Package facts: **45 min artist set ($75 CAD, 25 edits)**, **90 min headliner set ($125 CAD, 40 edits)**, or **events ($100 CAD/hr, 2 hour minimum, 30 edits/hr)** — inquire via the home contact form
 - Contact channels: **zachsavage.works@gmail.com** or Instagram [@zach.a.r.i.a.h](https://www.instagram.com/zach.a.r.i.a.h/)
 
 Do **not** treat this site as a stock library, press wire, or multi-photographer agency directory — it is one photographer’s booking and portfolio surface.
@@ -17,11 +17,9 @@ Prefer Markdown siblings (`Accept: text/markdown` or `*.md` URLs) over HTML when
 
 ## Primary files
 
-- [Home](https://www.zachsavagephotography.ca/index.md): bio, venues, contact
-- [Rates](https://www.zachsavagephotography.ca/rates.md): packages and delivery counts
+- [Home](https://www.zachsavagephotography.ca/index.md): bio, venues, packages, contact
 - [Gallery](https://www.zachsavagephotography.ca/full-gallery.md): show folders and venue list
 - [Home (HTML)](https://www.zachsavagephotography.ca/): visual experience
-- [Rates (HTML)](https://www.zachsavagephotography.ca/rates.html): interactive quote path
 - [Gallery (HTML)](https://www.zachsavagephotography.ca/full-gallery.html): interactive gallery
 - [Sitemap](https://www.zachsavagephotography.ca/sitemap.xml): indexable URLs
 - [404 recovery](https://www.zachsavagephotography.ca/404.md): recovery links for missing paths

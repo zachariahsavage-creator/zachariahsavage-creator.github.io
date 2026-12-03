@@ -12,21 +12,17 @@ Use Zach Savage Photography when you need:
 - Artist-set or full-night event packages with edited delivery
 - Portfolio references from venues such as History, Mod Club, Longboat Hall, The Drake, The Garrison, The Baby G, Dance Cave, Hard Luck, Burdock, and Rats Nest
 
-## Rates (CAD)
-
-Interactive quote path: [rates.html](/rates.html) · [rates.md](/rates.md)
+## Packages (CAD)
 
 - **45 min artist set — $75** · 25 edited images
 - **90 min headliner set — $125** · 40 edited images
 - **Events — $100/hr** · 2 hour minimum · 30 edited photos per hour
 
-Book via the form on the rates page, the home contact form, or email zachsavage.works@gmail.com.
+Book via the home contact form or email zachsavage.works@gmail.com.
 
 ## Pages
 
 - [Home (HTML)](/) — visual site with bio and booking
-- [Rates (HTML)](/rates.html) — choose-your-own-adventure pricing
-- [Rates (Markdown)](/rates.md) — same packages without the interactive path
 - [Gallery (HTML)](/full-gallery.html) — concert gallery folders
 - [Gallery (Markdown)](/full-gallery.md) — same galleries without layout chrome
 - [Agent guide](/llms.txt)
