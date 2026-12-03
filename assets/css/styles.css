@@ -41,9 +41,20 @@
   --outline-dark: rgba(0, 0, 0, 0.22);
   /* Contact reads as its own colour field against the black bio band above it. */
   --contact-field: var(--flow-field);
-  /* Colour behind the home flow, above the bio wave. */
+  /* Colour behind the home flow, above the bio wave (contact band still uses this). */
   /* Fully saturated salmon, lighter than the original #ffe4d4. */
   --flow-field: #ffefe5;
+  /* Shared page shell: rates + home (gallery band). */
+  --page-shell-base: #050505;
+  --page-shell-bg:
+    radial-gradient(
+      140% 70% at 50% 0%,
+      rgba(255, 239, 229, 0.14),
+      rgba(255, 239, 229, 0.04) 42%,
+      transparent 72%
+    )
+    center top / 100% 100% no-repeat,
+    var(--page-shell-base);
   /* Shared by `.gallery-bar__brand` and `.page-center-title` so pill heights stay aligned. */
   --gallery-pill-pad-block: 0.5rem;
   --gallery-pill-pad-inline: 1.1rem;
@@ -77,8 +88,9 @@ html:has(body.page-profile) {
   background-color: #070a10;
 }
 
-html:has(body.page-rates) {
-  background-color: #050505;
+html:has(body.page-rates),
+html:has(body.page-home) {
+  background-color: var(--page-shell-base);
 }
 
 /* Desktop side blur vignettes removed — they framed the home/gallery fields. */
@@ -264,7 +276,7 @@ html:has(body.page-full-gallery) {
   background-color: color-mix(
     in srgb,
     #000000 calc(var(--gallery-dark-t) * 100%),
-    var(--flow-field)
+    var(--page-shell-base)
   );
   scroll-behavior: auto;
 }
@@ -273,7 +285,7 @@ body.page-full-gallery {
   background-color: color-mix(
     in srgb,
     #000000 calc(var(--gallery-dark-t) * 100%),
-    var(--flow-field)
+    var(--page-shell-base)
   );
 }
 
@@ -308,7 +320,8 @@ body.page-full-gallery {
 
 
 .home-page-bg {
-  background-color: var(--flow-field);
+  background: var(--page-shell-bg);
+  background-attachment: scroll;
 }
 
 /* Keep the img in the boot decode path; hide it so the shell stays solid black. */
@@ -317,14 +330,39 @@ body.page-full-gallery {
 }
 
 .full-gallery-page-bg {
+  /* Rates shell → pure black via --gallery-dark-t (Arlo preview scroll). */
   background-color: color-mix(
     in srgb,
     #000000 calc(var(--gallery-dark-t, 0) * 100%),
-    var(--flow-field)
+    var(--page-shell-base)
   );
+  background-image: radial-gradient(
+    140% 70% at 50% 0%,
+    rgba(255, 239, 229, calc(0.14 * (1 - var(--gallery-dark-t, 0)))),
+    rgba(255, 239, 229, calc(0.04 * (1 - var(--gallery-dark-t, 0)))) 42%,
+    transparent 72%
+  );
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 100%;
 }
 
-/* Past Arlo Parks preview fade: gallery chrome + copy go white on black. */
+/* Gallery rests on the dark shell — light chrome from the start (black transition still runs). */
+body.page-full-gallery .full-gallery-heading,
+body.page-full-gallery .full-gallery-subheading,
+body.page-full-gallery .portfolio-date-heading,
+body.page-full-gallery .portfolio-date-collapse,
+body.page-full-gallery .portfolio-date-collapse:hover,
+body.page-full-gallery .portfolio-date-toggle,
+body.page-full-gallery .portfolio-date-toggle:hover,
+body.page-full-gallery .onepage-section__heading,
+body.page-full-gallery .header-social__link,
+body.page-full-gallery .page-center-title,
+body.page-full-gallery a.page-center-title,
+body.page-full-gallery a.page-center-title:hover,
+body.page-full-gallery .full-gallery-folder-nav__link,
+body.page-full-gallery .full-gallery-folder-nav__link:hover,
+body.page-full-gallery .full-gallery-folder-nav__link:focus-visible,
 body.page-full-gallery.is-gallery-dark .full-gallery-heading,
 body.page-full-gallery.is-gallery-dark .full-gallery-subheading,
 body.page-full-gallery.is-gallery-dark .portfolio-date-heading,
@@ -340,6 +378,10 @@ body.page-full-gallery.is-gallery-dark .full-gallery-folder-nav__link,
 body.page-full-gallery.is-gallery-dark .full-gallery-folder-nav__link:hover,
 body.page-full-gallery.is-gallery-dark .full-gallery-folder-nav__link:focus-visible {
   color: #ffffff;
+}
+
+body.page-full-gallery .full-gallery-subheading {
+  color: rgba(245, 245, 245, 0.78);
 }
 
 .full-gallery-page-bg img {
@@ -390,25 +432,15 @@ body.page-home .page-center-title,
 body.page-home a.page-center-title,
 body.page-full-gallery .page-center-title,
 body.page-full-gallery a.page-center-title {
-  color: #000000;
-}
-
-body.page-home .page-center-title,
-body.page-home a.page-center-title {
-  color: #000000;
+  color: #ffffff;
   opacity: 1;
 }
 
 body.page-home a.page-center-title:hover,
 body.page-full-gallery a.page-center-title:hover {
+  color: #ffffff;
   background: transparent;
-  color: #000000;
   opacity: 0.85;
-}
-
-body.page-home a.page-center-title:hover {
-  color: #000000;
-  opacity: 1;
 }
 
 /* Scroll-away fade must beat the resting opacity above. */
@@ -713,18 +745,15 @@ body.page-rates::after {
   filter: none;
 }
 
-/* Home one-page: black shell (matches bio / contact bands). */
-html:has(body.page-home) {
-  background-color: var(--flow-field);
-}
-
+/* Home one-page: same dark shell as rates (contact keeps the peach field). */
 body.page-home {
-  background: var(--flow-field);
+  background: var(--page-shell-bg);
   background-attachment: scroll;
 }
 
 body.page-home::after {
   background-image: none;
+  filter: none;
 }
 
 /* Removed overlay helper */
@@ -877,9 +906,9 @@ body.page-rates .header-social__link:hover {
   opacity: 0.85;
 }
 
-/* Viewport-fixed; chrome + type match `.gallery-bar__brand` / menu links. */
+/* Document-attached (scrolls with the page); chrome + type match menu links. */
 .page-center-title {
-  position: fixed;
+  position: absolute;
   top: calc((128px + env(safe-area-inset-top, 0px)) / 2 - 12px);
   left: 50%;
   right: auto;
@@ -1202,7 +1231,7 @@ body.page-contact .gallery-bar__menu-link:visited {
   padding-bottom: 0;
   height: auto;
   min-height: 0;
-  background: var(--flow-field);
+  background: transparent;
   /* Prevent scroll anchoring from snapping to top when flow rows reflow above the bio. */
   overflow-anchor: none;
 }
@@ -1386,7 +1415,7 @@ body.page-home .page--onepage .onepage-section--contact .contact-bg {
 }
 
 body.page-home .page--onepage .onepage-section--contact {
-  background: var(--contact-field);
+  background: transparent;
   /* Home has no contact photo, so don't reserve a 3:2 frame. */
   aspect-ratio: auto;
   height: auto;
@@ -1471,7 +1500,7 @@ body.page-home .page--onepage .onepage-section--contact .contact {
     flex-wrap: nowrap;
     align-items: stretch;
     justify-content: center;
-    gap: clamp(2.75rem, 5vw, 5rem);
+    gap: calc(clamp(2.75rem, 5vw, 5rem) + 0.75in);
     padding-inline: clamp(1.25rem, 3vw, 2.75rem);
     box-sizing: border-box;
     position: relative;
@@ -4803,47 +4832,77 @@ body.page-home .page--onepage .onepage-section--contact .contact__card > * {
   }
 }
 
-/* Home contact on salmon field: black type + Instagram, black inquiry CTA. */
+/* Home contact on the rates dark shell: light type + white wipe CTAs. */
 body.page-home .page--onepage .onepage-section--contact .contact__heading,
 body.page-home .page--onepage .onepage-section--contact .contact__intro,
 body.page-home .page--onepage .onepage-section--contact .contact__label,
 body.page-home .page--onepage .onepage-section--contact .contact__label-note,
-body.page-home .page--onepage .onepage-section--contact .contact__intro-link {
-  color: #000000;
+body.page-home .page--onepage .onepage-section--contact .contact__intro-link,
+body.page-home .page--onepage .onepage-section--contact .contact__instagram-label {
+  color: #f5f5f5;
   text-shadow: none;
 }
 
+body.page-home .page--onepage .onepage-section--contact .contact__intro-link {
+  color: #ffffff;
+}
+
 body.page-home .page--onepage .onepage-section--contact .contact__social {
-  border-top-color: rgba(0, 0, 0, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.16);
 }
 
 body.page-home .page--onepage .onepage-section--contact .contact__instagram {
-  color: #000000;
-  border-color: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.88);
+  border: none;
+  outline: none;
 }
 
-body.page-home .page--onepage .onepage-section--contact .contact__instagram:hover {
-  color: var(--contact-field);
-  background: #000000;
-  box-shadow: var(--shadow-sm);
+body.page-home .page--onepage .onepage-section--contact .contact__instagram:hover,
+body.page-home .page--onepage .onepage-section--contact .contact__instagram:focus-visible {
+  color: #111111;
+  background: #ffffff;
+  border: none;
+  outline: none;
+  box-shadow: none;
   opacity: 1;
 }
 
+body.page-home .page--onepage .onepage-section--contact .contact__instagram:hover .contact__instagram-label,
+body.page-home .page--onepage .onepage-section--contact .contact__instagram:focus-visible .contact__instagram-label {
+  color: #111111;
+}
+
 body.page-home .page--onepage .onepage-section--contact .contact__submit {
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.96);
   --cta-wipe-fill: linear-gradient(#ffffff, #ffffff);
-  background-color: #000000;
-  border-color: #000000;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: none;
+  outline: none;
 }
 
 body.page-home .page--onepage .onepage-section--contact .contact__submit:hover,
 body.page-home .page--onepage .onepage-section--contact .contact__submit:focus-visible {
-  color: #000000;
+  border: none;
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: var(--cta-wipe-fill);
+  background-size: 100% 100%;
+  color: #111111;
+  box-shadow: none;
+}
+
+body.page-home .page--onepage .onepage-section--contact .contact__submit:active {
+  border: none;
+  outline: none;
+  background: #ffffff;
+  color: #111111;
 }
 
 body.page-home .page--onepage .onepage-section--contact .contact__submit:disabled:hover {
-  background: #000000;
-  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+  background-size: 100% 0%;
+  color: rgba(255, 255, 255, 0.96);
+  box-shadow: none;
 }
 
 .contact__heading {
@@ -4932,39 +4991,64 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
   box-shadow: 0 0 0 3px rgba(196, 165, 116, 0.25);
 }
 
+/* Same recipe as bio `.home-cta` (outline + bottom wipe + display type). */
 .contact__submit {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  box-sizing: border-box;
+  width: 100%;
   margin-top: var(--space-3);
-  padding: 0.85em 1.75em;
-  font-family: var(--font-button);
-  font-size: 0.8125rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #141414;
+  min-height: 3.5rem;
+  padding: 0.8em 1.25em;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 0.55rem;
   --cta-wipe-fill: linear-gradient(#ffffff, #ffffff);
-  background-color: #e3f2e3;
+  background-color: rgba(255, 255, 255, 0.06);
   background-image: var(--cta-wipe-fill);
   background-repeat: no-repeat;
   background-position: center bottom;
   background-size: 100% 0%;
-  border: 1px solid rgba(0, 0, 0, 0.18);
-  border-radius: var(--radius-pill);
+  color: rgba(255, 255, 255, 0.96);
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.6vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
   transition:
-    background-color var(--duration-normal) var(--ease-out),
-    background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1),
     transform var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-normal) var(--ease-out);
+    background-color 0.25s ease,
+    background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .contact__submit:hover,
 .contact__submit:focus-visible {
+  border-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
   background-image: var(--cta-wipe-fill);
+  background-repeat: no-repeat;
+  background-position: center bottom;
   background-size: 100% 100%;
-  box-shadow: var(--shadow-sm);
+  color: #111111;
+  outline: none;
+  box-shadow: none;
 }
 
 .contact__submit:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #111111;
 }
 
 /* Each field groups its own label, control and error message, so the form's gap
@@ -5055,12 +5139,30 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
 }
 
 .contact__submit:disabled:hover {
-  background: #e3f2e3;
+  background-color: rgba(255, 255, 255, 0.06);
+  background-size: 100% 0%;
+  color: rgba(255, 255, 255, 0.96);
   box-shadow: none;
 }
 
 .contact__submit:disabled:active {
   transform: none;
+}
+
+body.page-rates .rates-adventure__contact .contact__submit {
+  color: rgba(255, 255, 255, 0.96);
+  --cta-wipe-fill: linear-gradient(#ffffff, #ffffff);
+  background-color: rgba(255, 255, 255, 0.06);
+  border: none;
+  outline: none;
+}
+
+body.page-rates .rates-adventure__contact .contact__submit:hover,
+body.page-rates .rates-adventure__contact .contact__submit:focus-visible,
+body.page-rates .rates-adventure__contact .contact__submit:active {
+  color: #111111;
+  border: none;
+  outline: none;
 }
 
 .contact__status {
@@ -5527,9 +5629,9 @@ body.page-home .page--onepage .onepage-section--contact .contact__submit:disable
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
   }
 
-  /* Mobile one-page contact: same flat field as desktop. */
+  /* Mobile one-page contact: same dark shell as desktop / rates. */
   .page--onepage .onepage-section--contact {
-    background: var(--contact-field);
+    background: transparent;
   }
 
   .page--onepage .onepage-section--contact .contact-bg {
@@ -6460,15 +6562,7 @@ body.page-rates {
   min-height: 100vh;
   min-height: 100dvh;
   /* Shorthand beats legacy body rules; size 100% 100% scales with page length. */
-  background:
-    radial-gradient(
-      140% 70% at 50% 0%,
-      rgba(255, 239, 229, 0.14),
-      rgba(255, 239, 229, 0.04) 42%,
-      transparent 72%
-    )
-    center top / 100% 100% no-repeat,
-    #050505;
+  background: var(--page-shell-bg);
   background-attachment: scroll;
 }
 
@@ -6507,6 +6601,10 @@ body.page-rates .page--rates {
   max-width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   padding:
     calc(128px + env(safe-area-inset-top, 0px) + 1.5rem)
     max(1.25rem, env(safe-area-inset-right, 0px))
@@ -6519,6 +6617,7 @@ body.page-rates .page--rates {
 .rates-page-layout {
   width: min(40rem, 100%);
   margin: 0 auto;
+  flex: 0 1 auto;
 }
 
 .rates-adventure {
@@ -6666,6 +6765,79 @@ body.page-rates .page--rates {
   text-wrap: balance;
 }
 
+.rates-adventure__heading--single {
+  white-space: nowrap;
+  text-wrap: nowrap;
+  /* Slightly smaller floor so “Headliner set coverage” fits phone widths. */
+  font-size: clamp(1.55rem, 6.4vw, 3.6rem);
+}
+
+.rates-adventure__step--center,
+.rates-adventure__step--center-title {
+  text-align: center;
+}
+
+.rates-adventure__step--center .rates-adventure__lede {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.rates-adventure__step--center .rates-adventure__choices {
+  margin-inline: auto;
+  justify-content: center;
+}
+
+.rates-adventure__step--center .rates-adventure__metrics,
+.rates-adventure__step--center-title .rates-adventure__metrics--sentence {
+  justify-content: center;
+}
+
+.rates-adventure__step--center .rates-adventure__facts {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.rates-adventure__step--center .rates-adventure__facts-sentence,
+.rates-adventure__step--center-title .rates-adventure__facts-sentence {
+  text-align: left;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.rates-adventure__step--center .rates-adventure__facts--sentence {
+  margin-left: 0;
+  margin-right: 0;
+  text-align: left;
+}
+
+@media (min-width: 1024px) {
+  /* Artist path: left-align option headings; only duration titles stay centered. */
+  .rates-adventure__step--center[data-rates-step="artist"] {
+    text-align: left;
+  }
+
+  .rates-adventure__step--center[data-rates-step="artist"] .rates-adventure__choices {
+    margin-inline: 0;
+    justify-content: flex-start;
+  }
+
+  .rates-adventure__step--center-title {
+    text-align: left;
+  }
+
+  .rates-adventure__step--center-title .rates-adventure__eyebrow {
+    text-align: center;
+  }
+
+  .rates-adventure__step--center-title .rates-adventure__heading {
+    text-align: left;
+  }
+
+  .rates-adventure__step--center-title .rates-adventure__metrics--sentence {
+    justify-content: flex-start;
+  }
+}
+
 .rates-adventure__lede {
   margin: 0 0 1.75rem;
   max-width: 28rem;
@@ -6675,26 +6847,126 @@ body.page-rates .page--rates {
   color: rgba(255, 255, 255, 0.72);
 }
 
+/* Shared control — pinned under the header, not inside sliding step content. */
 .rates-adventure__back {
+  position: absolute;
+  top: calc(128px + env(safe-area-inset-top, 0px) + 0.35rem);
+  left: max(
+    1.25rem,
+    env(safe-area-inset-left, 0px),
+    calc(50% - 20rem)
+  );
+  z-index: 3;
   display: inline-flex;
   align-items: center;
-  margin: 0 0 1.25rem;
-  padding: 0.35rem 0;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
   border: none;
-  background: none;
-  color: rgba(255, 255, 255, 0.62);
-  font-family: var(--font-heading);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  border-radius: 50%;
+  outline: none;
+  --cta-wipe-fill: linear-gradient(#ffffff, #ffffff);
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: var(--cta-wipe-fill);
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 0%;
+  color: rgba(255, 255, 255, 0.96);
   cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color 0.25s ease,
+    background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.rates-adventure__back[hidden] {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* Fill the screen and center each step’s assets in the remaining viewport. */
+  body.page-rates .page--rates {
+    justify-content: stretch;
+    align-items: stretch;
+    padding-top: calc(104px + env(safe-area-inset-top, 0px) + 0.5rem);
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  }
+
+  body.page-rates .rates-page-layout {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 40rem;
+    min-height: 0;
+  }
+
+  body.page-rates .rates-adventure {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+  }
+
+  body.page-rates .rates-adventure__viewport {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    min-height: 0;
+    /* Bias optical center upward (geometric center reads low under the header). */
+    padding-bottom: clamp(2rem, 8vh, 4.5rem);
+  }
+
+  /* First two steps: a bit more lift. */
+  body.page-rates .rates-adventure[data-active-step="purpose"] .rates-adventure__viewport,
+  body.page-rates .rates-adventure[data-active-step="artist"] .rates-adventure__viewport,
+  body.page-rates .rates-adventure[data-active-step="event"] .rates-adventure__viewport {
+    padding-bottom: clamp(3.5rem, 14vh, 7rem);
+  }
+
+  body.page-rates .rates-adventure__contact {
+    flex: 0 0 auto;
+  }
+
+  body.page-rates .rates-adventure__back {
+    top: calc(104px + env(safe-area-inset-top, 0px) + 0.15rem);
+    left: max(1rem, env(safe-area-inset-left, 0px));
+  }
+}
+
+.rates-adventure__back svg {
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  position: relative;
+  z-index: 1;
 }
 
 .rates-adventure__back:hover,
 .rates-adventure__back:focus-visible {
-  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+  background-image: var(--cta-wipe-fill);
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 100% 100%;
+  color: #111111;
   outline: none;
+}
+
+.rates-adventure__back:active {
+  transform: scale(0.985);
+  background: #ffffff;
+  color: #111111;
 }
 
 .rates-adventure__choices {
@@ -6715,8 +6987,9 @@ body.page-rates .page--rates {
   width: 100%;
   min-height: 3.5rem;
   padding: 0.8em 1.35em;
-  border: 1px solid rgba(255, 255, 255, 0.42);
+  border: none;
   border-radius: 0.55rem;
+  outline: none;
   --cta-wipe-fill: linear-gradient(#ffffff, #ffffff);
   background-color: rgba(255, 255, 255, 0.06);
   background-image: var(--cta-wipe-fill);
@@ -6742,27 +7015,27 @@ body.page-rates .page--rates {
     transform var(--duration-fast) var(--ease-out),
     background-color 0.25s ease,
     background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s ease,
     color var(--duration-fast) var(--ease-out);
 }
 
 .rates-adventure__choice:hover,
 .rates-adventure__choice:focus-visible {
-  border-color: #ffffff;
   background-color: rgba(255, 255, 255, 0.06);
   background-image: var(--cta-wipe-fill);
   background-repeat: no-repeat;
   background-position: center bottom;
   background-size: 100% 100%;
   color: #111111;
+  border: none;
   outline: none;
 }
 
 .rates-adventure__choice:active {
   transform: scale(0.985);
-  border-color: #ffffff;
   background: #ffffff;
   color: #111111;
+  border: none;
+  outline: none;
 }
 
 .rates-adventure__metrics {
@@ -6771,6 +7044,38 @@ body.page-rates .page--rates {
   align-items: flex-end;
   gap: 1.25rem 2.5rem;
   margin: 0.35rem 0 1.35rem;
+}
+
+.rates-adventure__metrics--sentence {
+  align-items: center;
+}
+
+.rates-adventure__offer {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem 0.55rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.rates-adventure__metrics--sentence .rates-adventure__price-value,
+.rates-adventure__metrics--sentence .rates-adventure__deliver-count {
+  font-size: clamp(2.4rem, 8vw, 5rem);
+}
+
+.rates-adventure__metrics--sentence .rates-adventure__deliver-label {
+  white-space: nowrap;
+}
+
+.rates-adventure__offer-for {
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  padding-bottom: 0.15rem;
 }
 
 .rates-adventure__price {
@@ -6824,7 +7129,8 @@ body.page-rates .page--rates {
   color: rgba(255, 255, 255, 0.78);
 }
 
-.rates-adventure__facts-label {
+.rates-adventure__facts-label,
+.rates-adventure__facts-sentence {
   margin: 0 0 0.65rem;
   max-width: 28rem;
   font-family: var(--font-heading);
@@ -6833,6 +7139,20 @@ body.page-rates .page--rates {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.62);
+}
+
+.rates-adventure__facts-sentence {
+  margin-bottom: 0.5rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+@media (min-width: 720px) {
+  .rates-adventure__facts-sentence {
+    max-width: none;
+    width: 100%;
+    text-wrap: unset;
+  }
 }
 
 .rates-adventure__facts {
@@ -6856,6 +7176,24 @@ body.page-rates .page--rates {
   display: inline-block;
   width: 1rem;
   margin-right: 0.15rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.rates-adventure__facts--sentence {
+  max-width: none;
+}
+
+.rates-adventure__facts--sentence li {
+  font-family: var(--font-heading);
+  font-size: clamp(0.92rem, 1.8vw, 1.05rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.rates-adventure__facts--sentence li::before {
   color: rgba(255, 255, 255, 0.45);
 }
 
@@ -6900,6 +7238,20 @@ body.page-rates .rates-adventure__contact .contact__label,
 body.page-rates .rates-adventure__contact .contact__label-note,
 body.page-rates .rates-adventure__contact .contact__instagram-label {
   color: #f5f5f5;
+}
+
+body.page-rates .rates-adventure__contact .contact__instagram {
+  border: none;
+  outline: none;
+}
+
+body.page-rates .rates-adventure__contact .contact__instagram:hover,
+body.page-rates .rates-adventure__contact .contact__instagram:focus-visible,
+body.page-rates .rates-adventure__contact .contact__instagram:hover .contact__instagram-label,
+body.page-rates .rates-adventure__contact .contact__instagram:focus-visible .contact__instagram-label {
+  color: #111111;
+  border: none;
+  outline: none;
 }
 
 body.page-rates .rates-adventure__contact .contact__intro-link {
