@@ -6062,7 +6062,8 @@ function setupHeaderPillsScrollFade() {
             1,
             Math.max(0, (clearStart - contactTop) / Math.max(1, clearStart - clearEnd))
           );
-          t *= 1 - clearT;
+          // Keep a 10% plate over contact (was fully cleared to 0).
+          t *= 1 - clearT * 0.9;
         }
       }
     }

@@ -128,10 +128,10 @@
         rel="stylesheet"
       />
     </noscript>
-    <link rel="stylesheet" href="assets/css/styles.css?v=social-doc-1" />
+    <link rel="stylesheet" href="assets/css/styles.css?v=rates-mobile-lift-1" />
     <script defer src="assets/js/gallery-menu.js?v=menu-pill-rates"></script>
-    <script defer src="assets/js/onepage.js?v=folder-magnet-2"></script>
-    <script defer src="assets/js/rates-adventure.js?v=path-1"></script>
+    <script defer src="assets/js/onepage.js?v=menu-fill-contact-10"></script>
+    <script defer src="assets/js/rates-adventure.js?v=shared-back-1"></script>
   </head>
   <body class="page-rates">
     <div id="site-boot-gate" class="site-boot-gate" aria-live="polite" aria-busy="true"></div>
@@ -197,9 +197,20 @@
     <main class="page page--rates">
       <div class="rates-page-layout">
         <div class="rates-adventure" id="rates-adventure" data-active-step="purpose">
+        <button
+          type="button"
+          class="rates-adventure__back"
+          data-rates-go="purpose"
+          aria-label="Back"
+          hidden
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
         <div class="rates-adventure__viewport">
           <section
-            class="rates-adventure__step is-active"
+            class="rates-adventure__step rates-adventure__step--center is-active"
             data-rates-step="purpose"
             aria-hidden="false"
           >
@@ -235,17 +246,10 @@
           </section>
 
           <section
-            class="rates-adventure__step"
+            class="rates-adventure__step rates-adventure__step--center"
             data-rates-step="event"
             aria-hidden="true"
           >
-            <button
-              type="button"
-              class="rates-adventure__back"
-              data-rates-go="purpose"
-            >
-              ← Back
-            </button>
             <p class="rates-adventure__eyebrow">Event coverage</p>
             <h2 class="rates-adventure__heading">Hourly event rate</h2>
             <div class="rates-adventure__metrics">
@@ -260,24 +264,22 @@
                 >
               </p>
             </div>
-            <ul class="rates-adventure__facts">
+            <ul class="rates-adventure__facts rates-adventure__facts--sentence">
               <li>2 hour minimum</li>
-              <li>Toronto / GTA concert &amp; event coverage</li>
             </ul>
+            <p class="rates-adventure__facts-sentence">
+              Guaranteed capture of the scale, effort, and attendee experience
+              resulting from your team's efforts. Expect to see a collage of the
+              best genuine moments, shot to serve your branding and visual asset
+              needs.
+            </p>
           </section>
 
           <section
-            class="rates-adventure__step"
+            class="rates-adventure__step rates-adventure__step--center"
             data-rates-step="artist"
             aria-hidden="true"
           >
-            <button
-              type="button"
-              class="rates-adventure__back"
-              data-rates-go="purpose"
-            >
-              ← Back
-            </button>
             <p class="rates-adventure__eyebrow">Artist set coverage</p>
             <h2 class="rates-adventure__heading">How long is the set?</h2>
             <div class="rates-adventure__choices">
@@ -299,71 +301,45 @@
           </section>
 
           <section
-            class="rates-adventure__step"
+            class="rates-adventure__step rates-adventure__step--center-title"
             data-rates-step="set-45"
             aria-hidden="true"
           >
-            <button
-              type="button"
-              class="rates-adventure__back"
-              data-rates-go="artist"
-            >
-              ← Back
-            </button>
             <p class="rates-adventure__eyebrow">45 minute set</p>
-            <h2 class="rates-adventure__heading">Artist set coverage</h2>
-            <div class="rates-adventure__metrics">
-              <p class="rates-adventure__price">
+            <h2 class="rates-adventure__heading rates-adventure__heading--single">Artist set coverage</h2>
+            <div class="rates-adventure__metrics rates-adventure__metrics--sentence">
+              <p class="rates-adventure__offer">
                 <span class="rates-adventure__price-value">$75</span>
-              </p>
-              <p class="rates-adventure__deliver">
+                <span class="rates-adventure__offer-for">for</span>
                 <span class="rates-adventure__deliver-count">25</span>
-                <span class="rates-adventure__deliver-label"
-                  >edited images<br />of the set</span
-                >
+                <span class="rates-adventure__deliver-label">edited images</span>
               </p>
             </div>
-            <p class="rates-adventure__facts-label">Guaranteed coverage of</p>
-            <ul class="rates-adventure__facts">
-              <li>Every band member at their brightest moments</li>
-              <li>Audience experience</li>
-              <li>Performance highlights</li>
-              <li>Lighting production</li>
-            </ul>
+            <p class="rates-adventure__facts-sentence">
+              Guaranteed coverage of every band member, the audience experience,
+              performance highlights, and lighting production.
+            </p>
           </section>
 
           <section
-            class="rates-adventure__step"
+            class="rates-adventure__step rates-adventure__step--center-title"
             data-rates-step="set-90"
             aria-hidden="true"
           >
-            <button
-              type="button"
-              class="rates-adventure__back"
-              data-rates-go="artist"
-            >
-              ← Back
-            </button>
             <p class="rates-adventure__eyebrow">90 minute headliner</p>
-            <h2 class="rates-adventure__heading">Headliner set coverage</h2>
-            <div class="rates-adventure__metrics">
-              <p class="rates-adventure__price">
+            <h2 class="rates-adventure__heading rates-adventure__heading--single">Headliner set coverage</h2>
+            <div class="rates-adventure__metrics rates-adventure__metrics--sentence">
+              <p class="rates-adventure__offer">
                 <span class="rates-adventure__price-value">$125</span>
-              </p>
-              <p class="rates-adventure__deliver">
+                <span class="rates-adventure__offer-for">for</span>
                 <span class="rates-adventure__deliver-count">40</span>
-                <span class="rates-adventure__deliver-label"
-                  >edited images<br />of the set</span
-                >
+                <span class="rates-adventure__deliver-label">edited images</span>
               </p>
             </div>
-            <p class="rates-adventure__facts-label">Guaranteed coverage of</p>
-            <ul class="rates-adventure__facts">
-              <li>Every band member at their brightest moments</li>
-              <li>Audience experience</li>
-              <li>Performance highlights</li>
-              <li>Lighting production</li>
-            </ul>
+            <p class="rates-adventure__facts-sentence">
+              Guaranteed coverage of every band member, the audience experience,
+              performance highlights, and lighting production.
+            </p>
           </section>
         </div>
 
