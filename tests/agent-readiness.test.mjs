@@ -66,8 +66,6 @@ test("machine-readable agent files exist", () => {
   for (const rel of [
     "llms.txt",
     "index.md",
-    "rates.md",
-    "rates.html",
     "full-gallery.md",
     "404.md",
     "404.html",
@@ -113,13 +111,12 @@ test("homepage has brand H1 and 500+ chars without JS", () => {
   );
   assert.match(text, /Zach Savage/);
   assert.match(text, /Toronto/);
-  assert.match(text, /Rates|Gallery/);
+  assert.match(text, /Gallery/);
 });
 
-test("rates page lists packages and delivery counts", () => {
-  const html = read("rates.html");
-  const text = visibleText(html);
-  assert.match(text, /Event coverage|Artist set/i);
+test("home markdown lists packages and delivery counts", () => {
+  const text = read("index.md");
+  assert.match(text, /artist set|headliner set|Events/i);
   assert.match(text, /\$75/);
   assert.match(text, /\$125/);
   assert.match(text, /\$100/);

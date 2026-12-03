@@ -16,7 +16,6 @@ export const config = {
     "/",
     "/index.html",
     "/full-gallery.html",
-    "/rates.html",
     "/((?!assets/).*)",
   ],
 };
@@ -28,7 +27,6 @@ const MD_BY_PATH = {
   "/": "/index.md",
   "/index.html": "/index.md",
   "/full-gallery.html": "/full-gallery.md",
-  "/rates.html": "/rates.md",
 };
 
 const PAGE_PATHS = new Set([
@@ -37,8 +35,6 @@ const PAGE_PATHS = new Set([
   "/index.md",
   "/full-gallery.html",
   "/full-gallery.md",
-  "/rates.html",
-  "/rates.md",
   "/llms.txt",
   "/robots.txt",
   "/sitemap.xml",
