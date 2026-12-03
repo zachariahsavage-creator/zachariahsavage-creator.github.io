@@ -4695,20 +4695,26 @@ function setupFullGalleryFolderNavScroll(list) {
  * Folder index labels swell toward the pointer: nearer items get larger,
  * farther ones stay at the idle 85% scale. Opacity stays hover-only in CSS.
  *
- * Measure against the stable `__item` row (not the scaled/rotated link AABB).
- * Under root page-scale zoom, clientX/Y are visual viewport px while
- * getBoundingClientRect stays in layout px — convert the pointer into layout
- * space before comparing (same mismatch as scroll/hit-test helpers above).
+ * Labels use `rotate: 22deg` from the left edge — hit-test that oriented box.
+ *
+ * Root page-scale sets `html { zoom }`. Under that zoom, mouse clientX/Y are in
+ * visual viewport px (0…innerWidth), while getBoundingClientRect / offsetWidth
+ * stay in layout px (the 1920-wide desktop space). Convert the pointer into
+ * layout space before comparing — desktop scale=1 is a no-op.
  */
 function setupFullGalleryFolderNavProximity(nav) {
   if (!nav || nav.dataset.proximityBound === "true") return;
   nav.dataset.proximityBound = "true";
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  /** Influence radius in layout CSS px (same space as getBoundingClientRect). */
-  const RADIUS_LAYOUT_PX = 110;
-  /** Horizontal pull is weaker — column is narrow and labels are left-anchored. */
-  const X_WEIGHT = 0.4;
+  /** Soft falloff outside the label box, in layout px. */
+  const RADIUS_LAYOUT_PX = 88;
+  /** Matches CSS idle `scale(0.85)` on `.full-gallery-folder-nav__link`. */
+  const IDLE_SCALE = 0.85;
+  /** Matches CSS `rotate: 22deg` on `.full-gallery-folder-nav__link`. */
+  const LABEL_ROT_RAD = (22 * Math.PI) / 180;
+  const COS_R = Math.cos(LABEL_ROT_RAD);
+  const SIN_R = Math.sin(LABEL_ROT_RAD);
   let pointerX = 0;
   let pointerY = 0;
   let hasPointer = false;
@@ -4720,11 +4726,39 @@ function setupFullGalleryFolderNavProximity(nav) {
     });
   };
 
-  /** clientX/Y → layout px under html zoom. */
+  /** Visual clientX/Y → layout px under root `zoom`. */
   const pointerToLayout = (clientX, clientY) => {
     const scale = getPageScaleFactor();
     if (!(scale > 0) || scale >= 0.999) return { x: clientX, y: clientY };
     return { x: clientX / scale, y: clientY / scale };
+  };
+
+  /**
+   * Distance from layout-space pointer to the rotated idle label rectangle.
+   * Origin = transform-origin (left center), including the link's negative margin.
+   */
+  const distToRotatedLabel = (link, item, layoutX, layoutY) => {
+    const itemRect = item.getBoundingClientRect();
+    if (!(itemRect.width > 0) || !(itemRect.height > 0)) return Infinity;
+
+    // offset* matches getBoundingClientRect space (layout under page zoom).
+    const labelW = Math.max(1, link.offsetWidth * IDLE_SCALE);
+    const labelH = Math.max(1, link.offsetHeight * IDLE_SCALE);
+    const marginLeft = parseFloat(getComputedStyle(link).marginLeft) || 0;
+
+    const ox = itemRect.left + marginLeft;
+    const oy = itemRect.top + itemRect.height * 0.5;
+
+    const px = layoutX - ox;
+    const py = layoutY - oy;
+    // Unrotate into label-local space (x along the type, y across it).
+    const localX = px * COS_R + py * SIN_R;
+    const localY = -px * SIN_R + py * COS_R;
+
+    const dx = localX < 0 ? -localX : localX > labelW ? localX - labelW : 0;
+    const halfH = labelH * 0.5;
+    const dy = Math.abs(localY) <= halfH ? 0 : Math.abs(localY) - halfH;
+    return Math.hypot(dx, dy);
   };
 
   const apply = () => {
@@ -4747,23 +4781,11 @@ function setupFullGalleryFolderNavProximity(nav) {
     }
 
     const { x: layoutX, y: layoutY } = pointerToLayout(pointerX, pointerY);
-    const radius = RADIUS_LAYOUT_PX;
 
     links.forEach((link) => {
-      // Item row doesn't scale/rotate with proximity — keeps the magnet stable.
       const item = link.closest(".full-gallery-folder-nav__item") || link;
-      const rect = item.getBoundingClientRect();
-      if (!(rect.width > 0) || !(rect.height > 0)) {
-        link.style.setProperty("--folder-nav-t", "0");
-        return;
-      }
-      // Labels rotate from the left edge — attract near that origin, not AABB center.
-      const cx = rect.left + Math.min(28, rect.width * 0.22);
-      const cy = rect.top + rect.height * 0.5;
-      const dx = (layoutX - cx) * X_WEIGHT;
-      const dy = layoutY - cy;
-      const dist = Math.hypot(dx, dy);
-      const linear = Math.max(0, 1 - dist / radius);
+      const dist = distToRotatedLabel(link, item, layoutX, layoutY);
+      const linear = Math.max(0, 1 - dist / RADIUS_LAYOUT_PX);
       // Smoothstep so neighbors ease in instead of hard banding.
       const t = linear * linear * (3 - 2 * linear);
       link.style.setProperty("--folder-nav-t", t.toFixed(4));
