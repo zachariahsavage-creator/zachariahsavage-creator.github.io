@@ -3769,15 +3769,15 @@ body.page-full-gallery .full-gallery-folder-nav {
     position: fixed;
     top: calc(128px + env(safe-area-inset-top, 0px) + 1.35rem);
     left: max(1.65rem, calc(env(safe-area-inset-left, 0px) + 1.35rem));
-    z-index: 6;
+    /* Above gallery tiles so hover pop isn't covered or clipped by the grid. */
+    z-index: 24;
     width: var(--full-gallery-nav-max-width, 8rem);
     max-width: var(--full-gallery-nav-max-width, 8rem);
     max-height: calc(100vh - 128px - env(safe-area-inset-top, 0px) - 2.5rem);
     max-height: calc(100dvh - 128px - env(safe-area-inset-top, 0px) - 2.5rem);
     overflow: visible;
     pointer-events: none;
-    /* Appear only once the peach→black gallery fade has finished.
-       Per-label scale/opacity follows pointer proximity (see onepage.js). */
+    /* Appear only once the peach→black gallery fade has finished. */
     opacity: 0;
     visibility: hidden;
     transition:
@@ -3804,7 +3804,8 @@ body.page-full-gallery .full-gallery-folder-nav {
     --folder-nav-pad-top: 0.35rem;
     --folder-nav-pad-bottom: calc(var(--full-gallery-nav-max-width, 8rem) * 0.38);
     --folder-nav-pad-left: 1.5rem;
-    --folder-nav-pad-right: 3.25rem;
+    /* Extra room for rotate + the stronger hover translate/scale pop. */
+    --folder-nav-pad-right: 5.5rem;
 
     display: flex;
     flex-direction: column;
@@ -3871,12 +3872,19 @@ body.page-full-gallery .full-gallery-folder-nav {
   }
 
   body.page-full-gallery .full-gallery-folder-nav__item {
+    position: relative;
+    z-index: 0;
     overflow: visible;
     width: 100%;
     /* Was the list's `gap: 2rem`. Carrying it as item padding leaves no dead
        strip between labels, so a wheel anywhere over the index scrolls it. */
     padding-block: 1.15rem;
     pointer-events: auto;
+  }
+
+  body.page-full-gallery
+    .full-gallery-folder-nav__item:is(:hover, :focus-within) {
+    z-index: 30;
   }
 
   body.page-full-gallery .full-gallery-folder-nav__item:first-child {
@@ -3888,8 +3896,6 @@ body.page-full-gallery .full-gallery-folder-nav {
   }
 
   body.page-full-gallery .full-gallery-folder-nav__link {
-    /* 0 = idle (85%), 1 = nearest the pointer (full size). Opacity is hover-only. */
-    --folder-nav-t: 0;
     display: block;
     position: relative;
     /* Invisible hit padding — keeps the type where it was, bigger click/hover target. */
@@ -3897,7 +3903,7 @@ body.page-full-gallery .full-gallery-folder-nav {
     margin: -0.55rem -0.9rem -0.55rem -0.55rem;
     border: none;
     background: none;
-    color: #000000;
+    /* Color comes from the gallery chrome rules (white on the dark shell). */
     font-family: var(--font-sans);
     font-size: clamp(0.78rem, 0.95vw, 0.94rem);
     font-weight: 800;
@@ -3908,34 +3914,24 @@ body.page-full-gallery .full-gallery-folder-nav {
     text-align: left;
     rotate: 22deg;
     opacity: 0.5;
-    transform: translate3d(
-        calc(var(--folder-nav-t) * 0.35rem),
-        calc(var(--folder-nav-t) * -0.05rem),
-        0
-      )
-      scale(calc(0.85 + (var(--folder-nav-t) * 0.15)));
+    transform: scale(0.85);
     transform-origin: left center;
     transition:
-      transform 70ms linear,
-      opacity 120ms ease,
-      color 0.2s ease;
+      transform 0.28s cubic-bezier(0.33, 0.1, 0.2, 1),
+      opacity 0.22s ease;
     will-change: transform, opacity;
     box-shadow: none;
     overflow-wrap: anywhere;
   }
 
-  body.page-full-gallery .full-gallery-folder-nav__link:hover,
+  /* Simple hover/focus pop — no neighbor magnet. */
+  body.page-full-gallery
+    .full-gallery-folder-nav__item:is(:hover, :focus-within)
+    .full-gallery-folder-nav__link,
   body.page-full-gallery .full-gallery-folder-nav__link:focus-visible {
-    --folder-nav-t: 1;
     opacity: 1;
-    /* Classic pop: nudge out + full size, stronger than proximity alone. */
     transform: translate3d(0.85rem, -0.12rem, 0) scale(1.18);
-    transition:
-      transform 0.24s cubic-bezier(0.22, 1.18, 0.36, 1),
-      opacity 120ms ease,
-      color 0.2s ease;
-    z-index: 12;
-    color: #000000;
+    z-index: 31;
     outline: none;
   }
 }
@@ -3970,13 +3966,14 @@ html.is-page-scaled body.page-full-gallery .full-gallery-folder-nav__link {
   }
 
   body.page-full-gallery .full-gallery-folder-nav__link {
-    --folder-nav-t: 0;
     opacity: 0.5;
     transform: none;
     transition: color 0.2s ease, opacity 0.2s ease;
   }
 
-  body.page-full-gallery .full-gallery-folder-nav__link:hover,
+  body.page-full-gallery
+    .full-gallery-folder-nav__item:is(:hover, :focus-within)
+    .full-gallery-folder-nav__link,
   body.page-full-gallery .full-gallery-folder-nav__link:focus-visible {
     opacity: 1;
     transform: translate3d(0.5rem, 0, 0) scale(1.1);
